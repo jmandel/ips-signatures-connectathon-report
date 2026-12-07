@@ -4,7 +4,7 @@
  *    (https://www.healthintersections.com.au/ips/general/Bundle/15/$document?system-sign=true)
  * 2. Resolves FHIRsmith's public JWK from `who.identifier.value` via allowlisted HTTPS fetch
  * 3. Verifies FHIRsmith's signature in OUR Bun verifier
- * 4. Counter-signs FHIRsmith's Bundle with OUR signer (ES256 + X.509 x5c, targeting #/ + FHIRsmith Provenance)
+ * 4. Counter-signs FHIRsmith's Bundle with OUR signer (ES384 + P-384 X.509 x5c, targeting #/ + FHIRsmith Provenance)
  * 5. Verifies the cross-implementation dual-signed IPS Bundle in OUR verifier and writes it to out/
  */
 import fs from "node:fs";
@@ -41,14 +41,16 @@ for (const c of v1.signatures[0]!.checks) {
   console.log(`  [${c.passed ? "PASS" : "FAIL"}] (${c.severity}) ${c.name}: ${c.detail}`);
 }
 
-console.log("\n=== 3. Counter-signing FHIRsmith Bundle with our Bun R6 signer ===");
+console.log("\n=== 3. Counter-signing FHIRsmith Bundle with our Bun R6 signer (ES384 / P-384 CA + leaf) ===");
 const ca = generateX509Certificate({
   subject: { C: "US", O: "Connectathon Demo CA", CN: "Connectathon Root CA" },
+  keyType: "ec-p384",
   isCa: true,
 });
 const reviewer = generateX509Certificate({
   subject: { C: "US", O: "Connectathon Participant", CN: "Dr. Interop Reviewer" },
   issuer: { dn: ca.dn, privateKeyPem: ca.privateKeyPem },
+  keyType: "ec-p384",
   sans: [{ type: "email", value: "interop@connectathon.example" }],
 });
 
@@ -56,7 +58,7 @@ const counterSigned = signIpsBundle(fhirsmithSigned, {
   signer: {
     privateKeyPem: reviewer.privateKeyPem,
     certificateChainPem: [reviewer.certificatePem, ca.certificatePem],
-    alg: "ES256",
+    alg: "ES384",
     who: {
       identifier: { system: "urn:ietf:rfc:4514", value: reviewer.rfc4514Subject },
       display: "Dr. Interop Reviewer <interop@connectathon.example>",

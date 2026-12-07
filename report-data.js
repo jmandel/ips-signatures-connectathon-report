@@ -35,9 +35,9 @@ window.REPORT_DATA = {
         url: "https://hl7.org/fhir/uv/ips/",
       },
       {
-        name: "RFC 8785 (JCS) & RFC 7515 (JWS)",
-        version: "Detached Compact JWS + ETSI TS 119 182-1 (JAdES)",
-        url: "https://datatracker.ietf.org/doc/html/rfc8785",
+        name: "RFC 8785 (JCS), RFC 7515 (JWS) & RFC 9964 (ML-DSA)",
+        version: "Detached Compact JWS + Post-Quantum AKP + ETSI JAdES",
+        url: "https://datatracker.ietf.org/doc/html/rfc9964",
       },
     ],
     kpis: [
@@ -47,19 +47,19 @@ window.REPORT_DATA = {
         sublabel: "Byte-for-byte ES256 JWS match on live FHIRsmith Bundle/15",
       },
       {
-        value: "16 / 16",
+        value: "19 / 19",
         label: "Tests Passing",
-        sublabel: "68 assertions across R6 vector, IPS signing & live interop",
+        sublabel: "110 assertions incl. P-384 ES384 & RFC 9964 ML-DSA-65 PQC",
       },
       {
-        value: "18",
+        value: "21",
         label: "Findings Cataloged",
-        sublabel: "7 spec gaps, 5 local fixes, 5 FHIRsmith bugs, 1 core blocker",
+        sublabel: "8 spec gaps, 6 local fixes, 6 FHIRsmith bugs, 1 core blocker",
       },
       {
-        value: "7 + 4",
+        value: "7 + 5",
         label: "Jira & WG Proposals",
-        sublabel: "7 HL7 Jira tickets + 4 multi-WG ecosystem proposals",
+        sublabel: "7 HL7 Jira tickets + 5 multi-WG ecosystem proposals",
       },
     ],
   },
@@ -67,7 +67,7 @@ window.REPORT_DATA = {
   narrative: {
     executiveSummary: [
       "On 2026-12-07 we ran a clean-room interoperability experiment: build a zero-dependency Bun + TypeScript implementation of FHIR R6 Digital Signatures for R4 HL7 International Patient Summary (IPS) Document Bundles strictly from normative specs, then test it live against Grahame Grieve's HealthIntersections FHIRsmith (1.1.3-snapshot) server.",
-      "The core cryptographic wire format matched byte-for-byte on the first attempt—our unmodified verifier validated FHIRsmith's live ES256 signature over 17,379 canonical bytes of Bundle/15, and FHIRsmith verified our dual-signed Bundle with zero errors. Live edge-case testing and mutual source review then surfaced 18 concrete findings across the specs and both toolchains, yielding verified cross-implementation counter-signing, 7 ready-to-file HL7 Jira tickets, and 4 multi-WG proposals.",
+      "The core cryptographic wire format matched byte-for-byte on the first attempt—our unmodified verifier validated FHIRsmith's live ES256 signature over 17,379 canonical bytes of Bundle/15, and FHIRsmith verified our dual-signed Bundle with zero errors. Following Dec 2–5, 2026 NSA/NIST/Chrome advisories accelerating migration off ECDSA P-256, we upgraded our X.509 PKI and demos to P-384 (ES384) and proved RFC 9964 ML-DSA-65 post-quantum counter-signing over FHIRsmith's ES256 Bundle/15—bringing the final tally to 21 attributed findings, 7 ready-to-file HL7 Jira tickets, and 5 multi-WG proposals.",
     ],
 
     part1Title: "Part 1 — Clean-Room Build from Specs Alone",
@@ -98,10 +98,10 @@ window.REPORT_DATA = {
         url: "https://hl7.org/fhir/uv/ips/",
       },
       {
-        spec: "RFC 8785 (JCS), RFC 7515 (JWS) & JAdES",
-        version: "RFC 8785 / ETSI 119 182-1",
+        spec: "RFC 8785 (JCS), RFC 7515 (JWS), RFC 9964 & JAdES",
+        version: "RFC 8785 / RFC 9964 / ETSI 119 182-1",
         keyTakeaway:
-          "UTF-16 key sorting + IEEE-754 number formatting, RFC 7515 Appendix F detached compact JWS, and JAdES-B-B vs. B-T/B-LTA header rules (A4).",
+          "UTF-16 key sorting + IEEE-754 number formatting, RFC 7515 Appendix F detached compact JWS, RFC 9964 ML-DSA/AKP, and JAdES-B-B vs. B-T/B-LTA header rules (A4, S6).",
         url: "https://datatracker.ietf.org/doc/html/rfc8785",
       },
     ],
@@ -121,25 +121,25 @@ window.REPORT_DATA = {
       {
         file: "src/x509.ts",
         role: "Zero-Dep X.509v3 & Identity Binding",
-        detail: "Pure-TS ASN.1 DER CA + leaf cert generator with SAN URIs and order-independent RFC 4514 Subject DN matching.",
+        detail: "Pure-TS ASN.1 DER CA + leaf cert generator (ec-p384 default, ec-p256, rsa-2048) with SAN URIs and RFC 4514 Subject DN matching.",
         codeLinks: [codeLink("src/x509.ts")],
       },
       {
         file: "src/sign.ts",
         role: "IPS Embedded Provenance Signer",
-        detail: "Supports r4-compat & r6-strict, '#' self-signing, counter-signing, ES256/384/512, RS/PS256/384/512, and Ed25519.",
+        detail: "Supports r4-compat & r6-strict, '#' self-signing, counter-signing, ES384/256/512, RS/PS256/384/512, Ed25519, and RFC 9964 ML-DSA-44/65/87.",
         codeLinks: [codeLink("src/sign.ts"), codeLink("src/types.ts")],
       },
       {
         file: "src/verify.ts",
         role: "Sync + Async Strict Verifier",
-        detail: "Crypto + metadata cross-checks, crit/b64/alg hardening, host-allowlisted JWK resolver, and legacy Bundle.signature fallback.",
+        detail: "Crypto + metadata cross-checks, crit/b64/alg hardening, AKP & EC/RSA JWK resolver, Dec 2026 P-256 advisory, and legacy Bundle.signature fallback.",
         codeLinks: [codeLink("src/verify.ts")],
       },
       {
         file: "src/demo.ts & src/connectathon-demo.ts",
         role: "Local & Live Round-Trip Runners",
-        detail: "Local ES256+RS256 dual-sign demo and live HealthIntersections Bundle/15 verify → counter-sign → re-verify pipeline.",
+        detail: "Local P-384 ES384+RS256 dual-sign demo and live HealthIntersections Bundle/15 verify → ES384 counter-sign → re-verify pipeline.",
         codeLinks: [
           codeLink("src/demo.ts"),
           codeLink("src/connectathon-demo.ts"),
@@ -149,8 +149,8 @@ window.REPORT_DATA = {
       },
       {
         file: "test/signing.test.ts & test/connectathon-interop.test.ts",
-        role: "Automated Suite (16 tests, 68 assertions)",
-        detail: "R6 official vector, IPS tamper matrix, captured FHIRsmith Bundle/15 & Bundle/6, SSRF guard, Ed25519, and crit hardening.",
+        role: "Automated Suite (19 tests, 110 assertions)",
+        detail: "R6 official vector, IPS tamper matrix, FHIRsmith Bundle/15 & Bundle/6, SSRF guard, P-384 ES384, and RFC 9964 ML-DSA-44/65/87 PQC counter-signing.",
         codeLinks: [
           codeLink("test/signing.test.ts"),
           codeLink("test/connectathon-interop.test.ts"),
@@ -161,7 +161,7 @@ window.REPORT_DATA = {
 
     part2Title: "Part 2 — Live Connectathon Against HealthIntersections FHIRsmith",
     part2Intro: [
-      "At 15:36Z we pointed our unmodified clean-room verifier at live FHIRsmith, ran FHIRsmith's ips/signatures.js#verify() against our signed Bundles, and audited both codebases side by side. Each milestone below references its canonical technical entry in Findings (S1–S5, A4, A6, M1–M5, G1–G6) and reproducible commands in the Verification Lab.",
+      "At 15:36Z we pointed our unmodified clean-room verifier at live FHIRsmith, ran FHIRsmith's ips/signatures.js#verify() against our signed Bundles, audited both codebases side by side, and followed up with a post-quantum & P-384 hardening pass. Each milestone below references its canonical technical entry in Findings (S1–S6, A4, A6, M1–M6, G1–G7) and reproducible commands in the Verification Lab.",
     ],
     part2Moments: [
       {
@@ -175,7 +175,7 @@ window.REPORT_DATA = {
         badge: "BIDIRECTIONAL WIN",
         title: "FHIRsmith Passed Our Dual-Signed Bundle Out of the Box",
         story:
-          "In the reverse direction, FHIRsmith's ips/signatures.js#verify() validated out/signed-ips-bundle.json (ES256 '#' self-sign + RS256 counter-sign) with 0 errors and 0 warnings on the first run—confirming identical multi-target counter-signing arrays and tolerant targetFormat parsing (S4).",
+          "In the reverse direction, FHIRsmith's ips/signatures.js#verify() validated out/signed-ips-bundle.json ('#' self-sign + RS256 counter-sign) with 0 errors and 0 warnings on the first run—confirming identical multi-target counter-signing arrays and tolerant targetFormat parsing (S4).",
         snippetId: "repo-roundtrip",
       },
       {
@@ -187,22 +187,29 @@ window.REPORT_DATA = {
       },
       {
         badge: "CODE AUDIT",
-        title: "Mutual Source Audit Surfaced (G1–G6) & Hardened (M1–M3)",
+        title: "Mutual Source Audit Surfaced (G1–G7) & Hardened (M1–M3)",
         story:
-          "Comparing ips/signatures.js against src/verify.ts uncovered a live '#' tamper false-positive (G1), skipped r6-strict metadata checks (G2), missing x5c identity/validity checks (G3), post-signing patient-notes mutation (G4), an org.hl7.fhir.core entry-stub blocker (G5), and full-json rejection (G6)—while driving our own header, key-curve, Ed25519, and clock-skew hardening (M1–M3, S5).",
+          "Comparing ips/signatures.js against src/verify.ts uncovered a live '#' tamper false-positive (G1), skipped r6-strict metadata checks (G2), missing x5c identity/validity checks (G3), post-signing patient-notes mutation (G4), an org.hl7.fhir.core entry-stub blocker (G5), full-json rejection (G6), and EC-P256-first key defaults (G7)—while driving our own header, key-curve, Ed25519, and clock-skew hardening (M1–M3, S5).",
       },
       {
         badge: "CROSS-IMPL DUAL-SIGN",
         title: "Live Counter-Signed Bundle/15 Passed Both Verifiers",
         story:
-          "With M1–M5 and S1–S5 landed, bun run connectathon fetched live Bundle/15, verified FHIRsmith's ES256 signature via our allowlisted JWK resolver, appended an X.509 ES256 counter-signature over ['#/', fhirsmithProvFullUrl], and passed both verifiers cleanly.",
+          "With M1–M5 and S1–S5 landed, bun run connectathon fetched live Bundle/15, verified FHIRsmith's ES256 signature via our allowlisted JWK resolver, appended an X.509 counter-signature over ['#/', fhirsmithProvFullUrl], and passed both verifiers cleanly.",
         snippetId: "repo-roundtrip",
+      },
+      {
+        badge: "PQC VERIFIED",
+        title: "Post-Quantum Addendum: Upgraded to P-384 & Proved ML-DSA-65 Counter-Signing (S6, G7, M6)",
+        story:
+          "Responding to Dec 2–5, 2026 NSA (PP-26-4956), NIST, and Chrome 164+ advisories against ECDSA P-256, we upgraded our X.509 CA and leaf defaults to P-384 (ES384) and added IETF RFC 9964 ML-DSA-44/65/87 (AKP JWK)—proving live ML-DSA-65 post-quantum counter-signing (4,752-char detached JWS vs. 462-char ES384 / 420-char ES256) over FHIRsmith's ES256 Bundle/15 (CC-5).",
+        snippetId: "bun-mldsa-pqc",
       },
     ],
   },
 
   timeline: {
-    totalActiveMinutes: "~21 min active work",
+    totalActiveMinutes: "~36 min active work",
     rows: [
       {
         timeUtc: "15:09:44–15:12:28Z",
@@ -284,6 +291,14 @@ window.REPORT_DATA = {
         activity: "Authored CONNECTATHON_REPORT.md, 7 HL7 Jira tickets, and 4 WG proposals.",
         outcome: "Vote-ready Connectathon package and reproducible verification lab complete.",
       },
+      {
+        timeUtc: "19:44:09–19:59:00Z",
+        timeCst: "13:44–13:59 CST",
+        duration: "14m 51s",
+        phase: "PQC Upgrade & Report",
+        activity: "Upgraded X.509/demos to P-384 (ES384), added RFC 9964 ML-DSA-44/65/87, and logged Dec 2–5 P-256 advisories (S6, G7, M6, CC-5).",
+        outcome: "19/19 tests green (110 assertions); ML-DSA-65 PQC counter-sign verified over Bundle/15.",
+      },
     ],
   },
 
@@ -307,13 +322,13 @@ window.REPORT_DATA = {
       notes: "Retries stripped Bundle.signature with explicit warning; strict mode rejects (S3).",
     },
     {
-      scenario: "Our dual-signed IPS Bundle (ES256 '#' self-sign + RS256 counter-sign)",
+      scenario: "Our dual-signed IPS Bundle (ES384 '#' self-sign + RS256 counter-sign)",
       direction: "Our Signer → FHIRsmith verify()",
       beforeStatus: "pass",
       beforeLabel: "PASS (0 errors, 0 warnings)",
       afterStatus: "pass",
       afterLabel: "PASS (0 errors, 0 warnings)",
-      notes: "Verified out of the box (out/signed-ips-bundle.json).",
+      notes: "Verified out of the box; upgraded Root CA & Practitioner to P-384 ES384 (M6).",
     },
     {
       scenario: "Our r6-strict IPS Bundle (omits Signature.type/when/who)",
@@ -325,13 +340,13 @@ window.REPORT_DATA = {
       notes: "FHIRsmith lacks fallback to Provenance.agent.type / occurredDateTime (G2).",
     },
     {
-      scenario: "Cross-impl dual-signed Bundle/15 (FHIRsmith ES256 + Our counter-sign)",
-      direction: "Bidirectional (Both Verifiers)",
+      scenario: "Cross-impl dual-signed Bundle/15 (FHIRsmith ES256 + Our ES384 & ML-DSA-65 counter-sign)",
+      direction: "Bidirectional / PQC Archive",
       beforeStatus: "na",
       beforeLabel: "Not yet tested",
       afterStatus: "pass",
-      afterLabel: "PASS in BOTH verifiers",
-      notes: "Verified in both toolchains (out/connectathon-dual-signed-bundle-15.json).",
+      afterLabel: "PASS (ES384 bidirectional; ML-DSA-65 PQC verified)",
+      notes: "ES384 verified in both toolchains; RFC 9964 ML-DSA-65 PQC counter-sign verified (M6, CC-5).",
     },
     {
       scenario: "Forged image/png appended to '#' self-signed Provenance",
@@ -345,7 +360,7 @@ window.REPORT_DATA = {
   ],
 
   findings: [
-    // --- SPEC AMBIGUITIES (7: S1–S5 + A4 + A6) ---
+    // --- SPEC AMBIGUITIES (8: S1–S6 + A4 + A6) ---
     {
       id: "S1",
       category: "spec-ambiguity",
@@ -359,8 +374,8 @@ window.REPORT_DATA = {
         "Compare agreement on ASTM E1762-95(2013) codings while tolerating extra provenance-participant-type role codings, and emit matching dual codes in r4-compat (JIRA-1).",
       snippetId: "curl-bundle15",
       codeLinks: [
-        codeLink("src/verify.ts", "src/verify.ts:575–616", "#L575-L616"),
-        codeLink("src/sign.ts", "src/sign.ts:156–166", "#L156-L166"),
+        codeLink("src/verify.ts", "src/verify.ts:581–622", "#L581-L622"),
+        codeLink("src/sign.ts", "src/sign.ts:163–179", "#L163-L179"),
         codeLink("fixtures/connectathon/fhirsmith-bundle-15-signed.json", "Bundle/15 fixture"),
       ],
     },
@@ -377,9 +392,9 @@ window.REPORT_DATA = {
         "Scope X.509 who matching to cert-backed keys and resolve raw JWKs via verifyIpsBundleAsync() plus an opt-in, host-allowlisted createPermalinkKeyResolver() (JIRA-3).",
       snippetId: "curl-jwk",
       codeLinks: [
-        codeLink("src/verify.ts", "src/verify.ts:120–144", "#L120-L144"),
-        codeLink("src/verify.ts", "src/verify.ts:676–715", "#L676-L715"),
-        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:81–105", "#L81-L105"),
+        codeLink("src/verify.ts", "src/verify.ts:126–150", "#L126-L150"),
+        codeLink("src/verify.ts", "src/verify.ts:694–740", "#L694-L740"),
+        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:86–110", "#L86-L110"),
         codeLink("fixtures/connectathon/fhirsmith-system-jwk.json", "FHIRsmith JWK"),
       ],
     },
@@ -397,8 +412,8 @@ window.REPORT_DATA = {
       snippetId: "curl-bundle6",
       codeLinks: [
         codeLink("src/canonicalize.ts", "src/canonicalize.ts:120–137", "#L120-L137"),
-        codeLink("src/verify.ts", "src/verify.ts:780–813", "#L780-L813"),
-        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:63–79", "#L63-L79"),
+        codeLink("src/verify.ts", "src/verify.ts:821–854", "#L821-L854"),
+        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:68–84", "#L68-L84"),
         codeLink("fixtures/connectathon/fhirsmith-bundle-6-signed.json", "Bundle/6 fixture"),
       ],
     },
@@ -431,8 +446,26 @@ window.REPORT_DATA = {
       resolution:
         "Compare parsed UTC instants within a configurable timeToleranceMs (default 2000 ms) and emit UTC second-precision ISO-8601 timestamps (JIRA-3).",
       codeLinks: [
-        codeLink("src/verify.ts", "src/verify.ts:39–86", "#L39-L86"),
+        codeLink("src/verify.ts", "src/verify.ts:39–92", "#L39-L92"),
         codeLink("src/sign.ts", "src/sign.ts:25–27", "#L25-L27"),
+      ],
+    },
+    {
+      id: "S6",
+      category: "spec-ambiguity",
+      categoryLabel: "Spec Ambiguity",
+      severity: "high",
+      title: "No post-quantum / algorithm-deprecation roadmap or RFC 9964 (ML-DSA / AKP) guidance",
+      specRef: "R6 signatures.html §6.1.2.2.6; RFC 9964; NSA PP-26-4956 & NIST PQC Statement (Dec 2–3, 2026)",
+      summary:
+        "R6 signatures.html lacks algorithm-agility or deprecation guidance and omits IETF RFC 9964 (ML-DSA-44/65/87 + AKP JWK), despite 7–30+ year medical record retention mandates and Dec 2–5, 2026 advisories against P-256 (NSA/CISA PP-26-4956 naming P-384/P-521 interim + ML-DSA while omitting P-256/Ed25519, NIST accelerating IR 8547 deprecation timelines, and Chrome 164+/Edge distrusting ECDSA P-256 CA chains on 2027-03-15).",
+      resolution:
+        "Recommend ES384 (P-384) as classical baseline plus RFC 9964 ML-DSA-65/87 (AKP JWK) for long-lived clinical records, and endorse R6 counter-signing (['#/', prov1FullUrl]) for PQC archive re-signing (JIRA-3, CC-5).",
+      snippetId: "bun-mldsa-pqc",
+      codeLinks: [
+        codeLink("src/types.ts", "src/types.ts:130–158", "#L130-L158"),
+        codeLink("src/verify.ts", "src/verify.ts:771–792", "#L771-L792"),
+        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:328–441", "#L328-L441"),
       ],
     },
     {
@@ -447,7 +480,7 @@ window.REPORT_DATA = {
       resolution:
         "Emit JAdES-B-B-aligned detached compact JWS today and propose allowing application/jose+json (Flattened JWS JSON Serialization) for JAdES-B-T/B-LTA (JIRA-2).",
       codeLinks: [
-        codeLink("src/sign.ts", "src/sign.ts:203–231", "#L203-L231"),
+        codeLink("src/sign.ts", "src/sign.ts:216–244", "#L216-L244"),
         codeLink("IMPLEMENTATION_NOTES.md", "IMPLEMENTATION_NOTES.md (§A4)"),
       ],
     },
@@ -470,7 +503,7 @@ window.REPORT_DATA = {
       ],
     },
 
-    // --- OUR FIXES (5: M1–M5) ---
+    // --- OUR FIXES (6: M1–M6) ---
     {
       id: "M1",
       category: "our-fix",
@@ -483,8 +516,8 @@ window.REPORT_DATA = {
       resolution:
         "Enforce crit subsets of ['sigT', 'srCms', 'canon'] and reject unknown crit, b64:false, none, and HS* in src/verify.ts with negative unit tests (JIRA-3).",
       codeLinks: [
-        codeLink("src/verify.ts", "src/verify.ts:450–489", "#L450-L489"),
-        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:182–234", "#L182-L234"),
+        codeLink("src/verify.ts", "src/verify.ts:455–495", "#L455-L495"),
+        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:199–251", "#L199-L251"),
       ],
     },
     {
@@ -493,14 +526,14 @@ window.REPORT_DATA = {
       categoryLabel: "Our Fix",
       severity: "medium",
       title: "Missing key-type / curve vs. JWS alg consistency check",
-      specRef: "RFC 7518 §3.1–3.5",
+      specRef: "RFC 7518 §3.1–3.5; RFC 9964",
       summary:
-        "Initial verification passed header.alg directly to node:crypto without verifying that alg matched the resolved public key's type and curve (e.g., EC P-256 ↔ ES256).",
+        "Initial verification passed header.alg directly to node:crypto without verifying that alg matched the resolved public key's type and curve (e.g., EC P-384 ↔ ES384).",
       resolution:
-        "Enforce strict key-type and curve alignment via allowedJwsAlgsForKey() across both signing and verification.",
+        "Enforce strict key-type, curve, and ML-DSA parameter-set alignment via allowedJwsAlgsForKey() across both signing and verification.",
       codeLinks: [
-        codeLink("src/sign.ts", "src/sign.ts:40–58", "#L40-L58"),
-        codeLink("src/verify.ts", "src/verify.ts:733–751", "#L733-L751"),
+        codeLink("src/sign.ts", "src/sign.ts:41–65", "#L41-L65"),
+        codeLink("src/verify.ts", "src/verify.ts:750–769", "#L750-L769"),
       ],
     },
     {
@@ -515,9 +548,9 @@ window.REPORT_DATA = {
       resolution:
         "Added Ed25519 (plus EdDSA alias) and RS384/512, PS384/512 in src/sign.ts and src/verify.ts, covered by kid-only Ed25519 round-trip tests.",
       codeLinks: [
-        codeLink("src/sign.ts", "src/sign.ts:53–94", "#L53-L94"),
-        codeLink("src/verify.ts", "src/verify.ts:41–75", "#L41-L75"),
-        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:156–180", "#L156-L180"),
+        codeLink("src/sign.ts", "src/sign.ts:54–107", "#L54-L107"),
+        codeLink("src/verify.ts", "src/verify.ts:41–81", "#L41-L81"),
+        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:173–197", "#L173-L197"),
       ],
     },
     {
@@ -533,8 +566,8 @@ window.REPORT_DATA = {
         "Scoped type-agreement checks to ASTM E1762-95(2013) codings while tolerating supplementary participant-role codings.",
       snippetId: "curl-bundle15",
       codeLinks: [
-        codeLink("src/verify.ts", "src/verify.ts:584–601", "#L584-L601"),
-        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:44–61", "#L44-L61"),
+        codeLink("src/verify.ts", "src/verify.ts:584–607", "#L584-L607"),
+        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:45–66", "#L45-L66"),
       ],
     },
     {
@@ -547,16 +580,36 @@ window.REPORT_DATA = {
       summary:
         "Our first keyResolver accepted only synchronous PEM strings, blocking raw JWK verification and async permalink lookups on Bundle/15 (S2).",
       resolution:
-        "Added ResolvedPublicKey (PEM, X.509 cert, or JWK), verifyIpsBundleAsync(), and host-allowlisted createPermalinkKeyResolver().",
+        "Added ResolvedPublicKey (PEM, X.509 cert, EC/RSA/OKP or AKP JWK), verifyIpsBundleAsync(), and host-allowlisted createPermalinkKeyResolver().",
       snippetId: "bun-verify-live",
       codeLinks: [
-        codeLink("src/verify.ts", "src/verify.ts:88–144", "#L88-L144"),
-        codeLink("src/verify.ts", "src/verify.ts:267–318", "#L267-L318"),
+        codeLink("src/verify.ts", "src/verify.ts:94–150", "#L94-L150"),
+        codeLink("src/verify.ts", "src/verify.ts:273–324", "#L273-L324"),
         codeLink("src/connectathon-demo.ts", "src/connectathon-demo.ts:34–42", "#L34-L42"),
       ],
     },
+    {
+      id: "M6",
+      category: "our-fix",
+      categoryLabel: "Our Fix",
+      severity: "high",
+      title: "Defaulted demo & X.509 CA/leaf keys to ECDSA P-256 (ES256) and lacked RFC 9964 ML-DSA",
+      specRef: "src/x509.ts, src/sign.ts, src/verify.ts; Chrome 164+ P-256 CA cutoff (2027-03-15); RFC 9964",
+      summary:
+        "Our initial x509.ts and demos defaulted Root CA and Practitioner keys to ec-p256 (ES256)—the exact ECDSA P-256 CA key class Chrome 164+ and Edge stop trusting on 2027-03-15—and lacked post-quantum signature support (S6).",
+      resolution:
+        "Upgraded generateX509Certificate() and both demos to ec-p384 (ES384: 96 B raw sig, 462-char kid-only detached JWS vs. 420-char ES256), surfaced non-blocking P-256 info advisories, added RFC 9964 ML-DSA-44/65/87 (AKP JWK & SPKI PEM), and proved ML-DSA-65 PQC counter-signing (3,309 B raw sig, 4,752-char detached JWS) over FHIRsmith's ES256 Bundle/15.",
+      snippetId: "bun-mldsa-pqc",
+      codeLinks: [
+        codeLink("src/x509.ts", "src/x509.ts:185–194", "#L185-L194"),
+        codeLink("src/x509.ts", "src/x509.ts:228–299", "#L228-L299"),
+        codeLink("src/sign.ts", "src/sign.ts:41–89", "#L41-L89"),
+        codeLink("src/verify.ts", "src/verify.ts:41–58", "#L41-L58"),
+        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:253–326", "#L253-L326"),
+      ],
+    },
 
-    // --- FHIRSMITH BUGS & RISKS (5: G1–G4, G6) ---
+    // --- FHIRSMITH BUGS & RISKS (6: G1–G4, G6–G7) ---
     {
       id: "G1",
       category: "fhirsmith-bug",
@@ -586,8 +639,8 @@ window.REPORT_DATA = {
       resolution:
         "Fall back to Provenance elements whenever Signature.* fields are absent and validate all srCms entries (JIRA-1, CC-4).",
       codeLinks: [
-        codeLink("src/verify.ts", "src/verify.ts:544–555", "#L544-L555"),
-        codeLink("src/verify.ts", "src/verify.ts:603–616", "#L603-L616"),
+        codeLink("src/verify.ts", "src/verify.ts:550–561", "#L550-L561"),
+        codeLink("src/verify.ts", "src/verify.ts:609–622", "#L609-L622"),
         codeLink("test/signing.test.ts", "signing.test.ts:148–171", "#L148-L171"),
       ],
     },
@@ -603,8 +656,8 @@ window.REPORT_DATA = {
       resolution:
         "Add X.509 SAN/Subject DN matching and signing-time validity checks for x5c chains, matching matchWhoAgainstX509() and verifyX509Chain() (CC-4).",
       codeLinks: [
-        codeLink("src/x509.ts", "src/x509.ts:368–450", "#L368-L450"),
-        codeLink("src/verify.ts", "src/verify.ts:643–668", "#L643-L668"),
+        codeLink("src/x509.ts", "src/x509.ts:385–467", "#L385-L467"),
+        codeLink("src/verify.ts", "src/verify.ts:650–685", "#L650-L685"),
       ],
     },
     {
@@ -636,6 +689,24 @@ window.REPORT_DATA = {
         codeLink("CONNECTATHON_REPORT.md", "CONNECTATHON_REPORT.md (§2.C.6)"),
       ],
     },
+    {
+      id: "G7",
+      category: "fhirsmith-bug",
+      categoryLabel: "FHIRsmith Bug",
+      severity: "high",
+      title: "signingKeyTypes ranks EC-P256 #1 ('best first'), runs a live P-256 system key, and lacks ML-DSA",
+      specRef: "FHIRsmith ips/signatures.js:148 & algsForKey(); RFC 9964; NSA PP-26-4956 (Dec 2, 2026)",
+      summary:
+        "FHIRsmith ips/signatures.js:148 orders signingKeyTypes with EC-P256 ranked #1 ('best first'), signs live $document bundles with a P-256 system JWK, and lacks RFC 9964 ML-DSA-44/65/87 (kty: 'AKP') in algsForKey()—contravening Dec 2–5, 2026 NSA/NIST/Chrome P-256 guidance.",
+      resolution:
+        "Reorder EC-P384 ahead of EC-P256 immediately in signingKeyTypes, rotate the live system signing key to P-384 (retaining the P-256 JWK permalink for historical verification), and add RFC 9964 ML-DSA-65/87 in algsForKey() (CC-4, CC-5).",
+      snippetId: "curl-jwk",
+      codeLinks: [
+        codeLink("fixtures/connectathon/fhirsmith-system-jwk.json", "FHIRsmith P-256 JWK"),
+        codeLink("src/sign.ts", "src/sign.ts:41–65", "#L41-L65"),
+        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:112–171", "#L112-L171"),
+      ],
+    },
 
     // --- FHIR CORE BUG (1: G5) ---
     {
@@ -648,7 +719,7 @@ window.REPORT_DATA = {
       summary:
         "HL7's Java BundleValidator and PublisherSigner remove only entry.resource instead of the entire Bundle.entry object—leaving orphaned { \"fullUrl\": \"...\" } stubs—and lack counter-signing and Ed25519 support, breaking interop with both FHIRsmith and ips-r6-signing.",
       resolution:
-        "Delete the entire Bundle.entry element for signing Provenances (matching stripEmbeddedSigningProvenances()) and add multi-target counter-signing + Ed25519 in org.hl7.fhir.core (CC-4).",
+        "Delete the entire Bundle.entry element for signing Provenances (matching stripEmbeddedSigningProvenances()) and add multi-target counter-signing, ES384 defaults, and RFC 9964 ML-DSA in org.hl7.fhir.core (CC-4).",
       codeLinks: [
         codeLink("src/canonicalize.ts", "src/canonicalize.ts:120–137", "#L120-L137"),
         codeLink("CONNECTATHON_REPORT.md", "CONNECTATHON_REPORT.md (§2.C.5)"),
@@ -827,7 +898,7 @@ https://hl7.org/fhir/uv/ips/Bundle-IPS-examples-Bundle-01.json -> text keys: ["s
       title: "6. Clone Repo & Run Full Offline + Live Connectathon Suite",
       lang: "bash",
       description:
-        "Clone this zero-dependency repo and run all 16 offline tests (68 assertions), the local ES256+RS256 dual-signing demo, and the live HealthIntersections Bundle/15 counter-signing round-trip.",
+        "Clone this zero-dependency repo and run all 19 offline tests (110 assertions, incl. P-384 ES384 & RFC 9964 ML-DSA-65 PQC), the local P-384 ES384+RS256 dual-signing demo, and the live HealthIntersections Bundle/15 counter-signing round-trip.",
       codeLinks: [
         codeLink("test/signing.test.ts"),
         codeLink("test/connectathon-interop.test.ts"),
@@ -840,13 +911,105 @@ bun test
 bun run demo
 bun run connectathon`,
       expectedOutput: `bun test v1.4.4
- 16 pass
+ 19 pass
  0 fail
- 68 expect() calls
-Ran 16 tests across 2 files.
+ 110 expect() calls
+Ran 19 tests across 2 files.
 
-# bun run demo -> Overall valid: true (2 signatures verified) -> out/signed-ips-bundle.json
-# bun run connectathon -> FHIRsmith Bundle valid: true -> Overall valid: true (2 signatures verified) -> out/connectathon-dual-signed-bundle-15.json`,
+# bun run demo -> Overall valid: true (2 signatures verified: ES384 + RS256) -> out/signed-ips-bundle.json
+# bun run connectathon -> FHIRsmith Bundle valid: true -> Overall valid: true (2 signatures verified: ES256 + ES384) -> out/connectathon-dual-signed-bundle-15.json`,
+    },
+    {
+      id: "bun-mldsa-pqc",
+      title: "7. Zero-Clone Post-Quantum ML-DSA-65 (RFC 9964) vs. ES384 / ES256 Benchmark",
+      lang: "bash",
+      description:
+        "Self-contained Bun one-liner (no repo clone needed): generates an RFC 9964 ML-DSA-65 keypair (kty: 'AKP'), signs an RFC 8785 canonical IPS Document Bundle payload, round-trips AKP JWK verification, and compares exact detached JWS & Signature.data sizes against ES384 (P-384) and ES256 (P-256) (S6, M6, CC-5).",
+      codeLinks: [
+        codeLink("src/sign.ts", "src/sign.ts:41–89", "#L41-L89"),
+        codeLink("src/types.ts", "src/types.ts:130–158", "#L130-L158"),
+        codeLink("test/connectathon-interop.test.ts", "connectathon-interop.test.ts:328–441", "#L328-L441"),
+      ],
+      code: `bun -e '
+import crypto from "node:crypto";
+const jcs = (v: any): string => v === null || typeof v !== "object" ? JSON.stringify(v)
+  : Array.isArray(v) ? "[" + v.map(jcs).join(",") + "]"
+  : "{" + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ":" + jcs(v[k])).join(",") + "}";
+
+const ipsPayload = jcs({
+  resourceType: "Bundle",
+  type: "document",
+  timestamp: "2026-12-07T19:45:00Z",
+  identifier: { system: "urn:ietf:rfc:3986", value: "urn:uuid:2b90dd2b-2dab-4c75-9bb9-a355e07401e8" },
+  entry: [
+    { fullUrl: "urn:uuid:30551ce1-5a28-4356-b684-1e639094ad4d", resource: { resourceType: "Composition", status: "final", title: "Patient Summary" } },
+    { fullUrl: "urn:uuid:2b90dd2b-2dab-4c75-9bb9-a355e07401e9", resource: { resourceType: "Patient", active: true } }
+  ]
+});
+
+const measure = (alg: string, kp: crypto.KeyPairKeyObjectResult, digest: string | null) => {
+  const hdr = {
+    alg,
+    typ: "JOSE",
+    kid: "SHA256:pqc-mldsa65-archive-key",
+    sigT: "2026-12-07T19:45:00Z",
+    canon: "http://hl7.org/fhir/canonicalization/json#document",
+    srCms: [{ commId: { id: "urn:oid:1.2.840.10065.1.12.1.6", desc: "Validation Signature" } }]
+  };
+  const hdrB64 = Buffer.from(JSON.stringify(hdr)).toString("base64url");
+  const input = Buffer.from(\`\${hdrB64}.\${Buffer.from(ipsPayload).toString("base64url")}\`);
+  const sig = digest
+    ? crypto.sign(digest, input, { key: kp.privateKey, dsaEncoding: "ieee-p1363" })
+    : crypto.sign(null, input, kp.privateKey);
+  const detachedJws = \`\${hdrB64}..\${sig.toString("base64url")}\`;
+  const fhirDataB64 = Buffer.from(detachedJws).toString("base64");
+  const jwk = kp.publicKey.export({ format: "jwk" }) as any;
+  const importedPub = crypto.createPublicKey({ key: jwk, format: "jwk" });
+  const verified = digest
+    ? crypto.verify(digest, input, { key: importedPub, dsaEncoding: "ieee-p1363" }, sig)
+    : crypto.verify(null, input, importedPub, sig);
+  return {
+    alg,
+    jwkKty: jwk.kty,
+    rawSigBytes: sig.length,
+    detachedJwsChars: detachedJws.length,
+    fhirSignatureDataChars: fhirDataB64.length,
+    verified
+  };
+};
+
+console.log(JSON.stringify([
+  measure("ES256", crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" }), "sha256"),
+  measure("ES384", crypto.generateKeyPairSync("ec", { namedCurve: "secp384r1" }), "sha384"),
+  measure("ML-DSA-65", crypto.generateKeyPairSync("ml-dsa-65" as any), null)
+], null, 2));
+'`,
+      expectedOutput: `[
+  {
+    "alg": "ES256",
+    "jwkKty": "EC",
+    "rawSigBytes": 64,
+    "detachedJwsChars": 420,
+    "fhirSignatureDataChars": 560,
+    "verified": true
+  },
+  {
+    "alg": "ES384",
+    "jwkKty": "EC",
+    "rawSigBytes": 96,
+    "detachedJwsChars": 462,
+    "fhirSignatureDataChars": 616,
+    "verified": true
+  },
+  {
+    "alg": "ML-DSA-65",
+    "jwkKty": "AKP",
+    "rawSigBytes": 3309,
+    "detachedJwsChars": 4752,
+    "fhirSignatureDataChars": 6336,
+    "verified": true
+  }
+]`,
     },
   ],
 
@@ -910,23 +1073,23 @@ Ran 16 tests across 2 files.
       workGroup: "Security WG",
       issueType: "Change Request",
       artifact: "signatures.html (§6.1.2.2.6, §6.1.2.3.1)",
-      title: "Specify interoperable JWS protected header rules (srCms urn:oid:, crit, b64, sigT tolerance, Ed25519, kid-only who)",
+      title: "Specify interoperable JWS protected header & algorithm rules (ES384 + RFC 9964 ML-DSA, srCms urn:oid:, crit, b64, sigT, kid-only who)",
       problem:
-        "Refs S2, S5, M1–M3: normative prose omits srCms urn:oid: prefixing, RFC 7515 crit extensions, b64:false/alg:none/HS* prohibition, Ed25519 (RFC 9864), sigT comparison tolerance, and kid-only non-X.509 who binding + SSRF safeguards.",
+        "Refs S2, S5, S6, M1–M3, M6: normative prose omits post-quantum / P-256 algorithm-deprecation guidance (Dec 2–5, 2026 NSA PP-26-4956, NIST, Chrome 164+ P-256 CA ban; RFC 9964 ML-DSA/AKP), srCms urn:oid: prefixing, RFC 7515 crit extensions, b64:false/alg:none/HS* prohibition, sigT tolerance, and kid-only non-X.509 who binding + SSRF safeguards.",
       proposal:
-        "Add normative §6.1.2.2.6 bullets: encode srCms as urn:oid:<oid> (validate all entries); prohibit b64:false/none/HS* and recommend ES256/RS256/PS256/Ed25519; enforce crit recognizing [sigT, srCms, canon]; permit ±2s UTC instant tolerance; scope X.509 who matching to cert-backed keys and add an SSRF allowlist warning.",
+        "1. Encode srCms as urn:oid:<oid> (validate all entries). 2. Prohibit b64:false/none/HS*, enforce key-curve/parameter-set alg consistency, recommend ES384 (P-384) as interim classical baseline + RFC 9964 ML-DSA-65/87 (kty:'AKP') for long-lived clinical signatures (retaining legacy ES256/RS256/PS256/Ed25519 verification during migration while warning against ECDSA P-256 CA roots). 3. Enforce crit recognizing [sigT, srCms, canon]. 4. Permit ±2s UTC instant tolerance. 5. Scope X.509 who matching to cert-backed keys and add an SSRF allowlist warning.",
       copyMarkdown: `**Specification:** FHIR Core (R6 — 6.0.0-snapshot1)
 **Work Group:** Security
 **Issue Type:** Change Request
 **Artifact:** \`signatures.html\` (§6.1.2.2.6, §6.1.2.3.1)
 
-### Problem (Findings S2, S5, M1–M3)
-Six JWS protected-header rules are omitted from normative prose: \`srCms[].commId.id\` \`urn:oid:\` prefixing, RFC 7515 \`crit\` recognition, prohibiting \`b64: false\` / \`alg: "none"\` / \`HS*\`, recommending \`Ed25519\` (RFC 9864), \`sigT\` clock-skew tolerance, and \`kid\`-only raw JWK \`who\` binding + SSRF risk.
+### Problem (Findings S2, S5, S6, M1–M3, M6)
+Normative prose in §6.1.2.2.6 omits seven interoperable JWS rules: (1) algorithm-agility and post-quantum guidance following Dec 2–5, 2026 advisories (NSA/CISA PP-26-4956 omitting P-256/Ed25519 in favor of P-384/P-521 interim + CNSA 2.0 ML-DSA, NIST accelerating IR 8547 deprecation timelines, Chrome 164+/Edge banning ECDSA P-256 CA chains on 2027-03-15) and IETF RFC 9964 (\`ML-DSA-44\`/\`65\`/\`87\` + \`AKP\` JWK); (2) \`srCms[].commId.id\` \`urn:oid:\` prefixing; (3) RFC 7515 \`crit\` recognition; (4) prohibiting \`b64: false\` / \`alg: "none"\` / \`HS*\`; (5) key-type/curve vs. \`alg\` consistency; (6) \`sigT\` clock-skew tolerance; and (7) \`kid\`-only raw JWK \`who\` binding + SSRF risk.
 
 ### Proposed Resolution
 Add normative bullets to §6.1.2.2.6:
 1. Encode ASTM OIDs as \`urn:oid:<oid>\` in \`srCms[].commId.id\` and verify all \`srCms\` entries.
-2. Prohibit \`b64: false\`, \`alg: "none"\`, and \`HS*\`; enforce key-curve \`alg\` consistency and recommend \`ES256\`, \`RS256\`/\`PS256\`, or \`Ed25519\` (RFC 9864).
+2. Prohibit \`b64: false\`, \`alg: "none"\`, and \`HS*\`; enforce key-curve/parameter-set \`alg\` consistency; recommend **\`ES384\` (ECDSA P-384)** as the preferred interim classical default and **\`ML-DSA-65\` / \`ML-DSA-87\` (RFC 9964, \`kty: "AKP"\`)** for post-quantum clinical retention (while permitting legacy \`ES256\`/\`RS256\`/\`PS256\`/\`Ed25519\` verification during migration and warning against ECDSA P-256 CA trust anchors).
 3. Enforce RFC 7515 \`crit\` processing, recognizing \`sigT\`, \`srCms\`, and \`canon\`.
 4. Compare \`sigT\`, \`when\`, and \`occurredDateTime\` by UTC instant within a ±2s tolerance.
 5. Scope X.509 Subject DN/SAN \`who\` matching to cert-backed keys and forbid un-allowlisted URL fetches (\`x5u\`, \`jku\`, \`who.identifier.value\`) to prevent SSRF.`,
@@ -1036,7 +1199,7 @@ Multilingual \`/en/\` example JSON bundles omit mandatory 1..1 \`Narrative.div\`
 Ensure multilingual IG Publisher builds preserve \`Narrative.div\` in \`/en/*.json\` example artifacts (or redirect example JSON downloads to the canonical root JSON files).`,
     },
 
-    // --- CROSS-CUTTING PROPOSALS (4 multi-WG proposals) ---
+    // --- CROSS-CUTTING PROPOSALS (5 multi-WG proposals) ---
     {
       id: "CC-1",
       group: "cross-cutting",
@@ -1110,18 +1273,42 @@ Standardize carrying mutable patient comments alongside—never inside—the sig
       artifact: "org.hl7.fhir.core, FHIRsmith, & HL7 Conformance Test Vectors",
       title: "Reference tooling alignment & official HL7 R6 Digital Signature Conformance Test Vector Suite",
       problem:
-        "Refs G1–G3, G5: reference-tooling bugs in org.hl7.fhir.core (orphaned { fullUrl } stubs, missing counter-sign/Ed25519) and FHIRsmith ('#' delete-all, skipped r6-strict checks, missing x5c checks) remained hidden without shared conformance vectors.",
+        "Refs G1–G3, G5, G7: reference-tooling bugs in org.hl7.fhir.core (orphaned { fullUrl } stubs, missing counter-sign/PQC) and FHIRsmith ('#' delete-all, skipped r6-strict checks, missing x5c checks, P-256-first defaults) remained hidden without shared conformance vectors.",
       proposal:
-        "1. Fix full Bundle.entry removal + add counter-sign/Ed25519 in org.hl7.fhir.core. 2. Fix G1–G3 in FHIRsmith. 3. Publish an official HL7 R6 Digital Signature Conformance Test Vector Suite (positive + negative JSON bundles and test keys/certs).",
+        "1. Fix full Bundle.entry removal + add counter-sign, ES384, and RFC 9964 ML-DSA in org.hl7.fhir.core. 2. Fix G1–G3 and G7 in FHIRsmith. 3. Publish an official HL7 R6 Digital Signature Conformance Test Vector Suite (positive + negative JSON bundles and test keys/certs).",
       copyMarkdown: `**Proposal:** Reference Tooling Alignment (\`org.hl7.fhir.core\` + \`FHIRsmith\`) & Official HL7 Conformance Test Vector Suite
 **Repos / Groups:** \`hapifhir/org.hl7.fhir.core\`, \`HealthIntersections/FHIRsmith\`, Security WG / FHIR-I
 
-### Tooling Fixes (Findings G1–G3, G5)
-1. **\`org.hl7.fhir.core\`:** Remove the entire \`Bundle.entry\` object (not only \`entry.resource\`) for signing Provenances; add multi-target counter-signing and \`Ed25519\` (RFC 9864).
-2. **\`HealthIntersections/FHIRsmith\`:** Filter only digital signatures on \`#\` self-signing (line 239); add \`r6-strict\` fallback to \`Provenance\` (lines 518–540); validate all \`srCms\` entries; add \`x5c\` \`who\` and validity-window checks.
+### Tooling Fixes (Findings G1–G3, G5, G7)
+1. **\`org.hl7.fhir.core\`:** Remove the entire \`Bundle.entry\` object (not only \`entry.resource\`) for signing Provenances; add multi-target counter-signing, \`ES384\` defaults, \`Ed25519\`, and RFC 9964 \`ML-DSA-65\`/\`87\`.
+2. **\`HealthIntersections/FHIRsmith\`:** Filter only digital signatures on \`#\` self-signing (line 239); add \`r6-strict\` fallback to \`Provenance\` (lines 518–540); validate all \`srCms\` entries; add \`x5c\` \`who\` and validity-window checks; reorder \`EC-P384\` ahead of \`EC-P256\` in \`signingKeyTypes\` (line 148) and add RFC 9964 \`ML-DSA\` in \`algsForKey()\`.
 
 ### Official Conformance Test Vector Suite
-Publish normative JSON test vectors + keys/certs covering: \`#/\` (\`r4-compat\` & \`r6-strict\`), \`#\` with \`image/png\`, counter-signing, dual-coded \`agent.type\`, \`ES256\`/\`RS256\`/\`Ed25519\`, RFC 7515 \`crit\` + \`b64: false\`/\`alg: none\`, RFC 8785 decimal normalization (\`70.50\` → \`70.5\`), and tamper-detection negative vectors.`,
+Publish normative JSON test vectors + keys/certs covering: \`#/\` (\`r4-compat\` & \`r6-strict\`), \`#\` with \`image/png\`, counter-signing, dual-coded \`agent.type\`, \`ES384\`/\`ML-DSA-65\`/\`RS256\`/\`ES256\`/\`Ed25519\`, RFC 7515 \`crit\` + \`b64: false\`/\`alg: none\`, RFC 8785 decimal normalization (\`70.50\` → \`70.5\`), and tamper-detection negative vectors.`,
+    },
+    {
+      id: "CC-5",
+      group: "cross-cutting",
+      groupLabel: "Cross-Cutting",
+      workGroup: "Security WG + Patient Care (IPS) + SMART Health Cards / WHO GDHCN",
+      issueType: "Ecosystem Proposal",
+      artifact: "FHIR R6 signatures.html, IPS IG, SMART Health Cards & WHO GDHCN VHL",
+      title: "Post-Quantum & P-256 Migration Roadmap for Healthcare Signatures (FHIR R6, IPS, SMART Health Cards / VHL)",
+      problem:
+        "Refs S6, G7, M6: Dec 2–5, 2026 advisories (NSA/CISA PP-26-4956 omitting P-256/Ed25519 for P-384/P-521 + CNSA 2.0 ML-DSA, NIST accelerating IR 8547 deprecation timelines, Chrome 164+/Edge banning ECDSA P-256 CA chains on 2027-03-15) collide with 7–30+ year clinical retention—while SMART Health Cards and WHO GDHCN VHL currently hardcode ES256 (P-256).",
+      proposal:
+        "1. Move new FHIR R6 / IPS classical defaults to ES384 (P-384) immediately and prohibit new ECDSA P-256 CA trust anchors ahead of 2027-03-15. 2. Profile IETF RFC 9964 ML-DSA-65/87 (AKP JWK) in FHIR R6 and standardize multi-target counter-signing (['#/', prov1FullUrl]) for PQC archive re-signing over legacy ES256 IPS bundles (4,752-char detached JWS vs. 462-char ES384). 3. Coordinate algorithm-agility updates in SMART Health Cards and WHO GDHCN VHL to un-hardcode ES256 (adding ES384 interim and ML-DSA-65 for SMART Health Links / non-QR payloads).",
+      copyMarkdown: `**Proposal:** Post-Quantum & P-256 Migration Roadmap for Healthcare Signatures (FHIR R6, IPS, SMART Health Cards / VHL)
+**Groups:** HL7 Security WG + Patient Care WG (IPS) + SMART Health Cards / Links + WHO GDHCN (Verifiable Health Links)
+
+### Problem (Findings S6, G7, M6)
+- **Urgent Dec 2–5, 2026 cryptographic shift:** NSA/CISA/ONCD \`PP-26-4956\` (*Immediate Actions to Push Toward Post-Quantum*, Dec 2) accelerated CNSA 2.0 (\`ML-KEM\`, \`ML-DSA\`) and named **P-384 / P-521** as acceptable interim classical curves while **omitting P-256 and Ed25519**; NIST (Dec 3) announced a revised, faster deprecation schedule beyond Oct 27 NIST IR 8547; and Chrome 164+ / Edge (Dec 3–5) set a **March 15, 2027** cutoff to distrust TLS chains anchored by any ECDSA P-256 CA key.
+- **Long-lived healthcare retention & hardcoded P-256:** Clinical IPS records carry 7–30+ year legal retention mandates, yet FHIRsmith defaults to \`EC-P256\`, FHIR R6 \`signatures.html\` omits IETF RFC 9964 (\`ML-DSA-44\`/\`65\`/\`87\` + \`AKP\` JWK), and **SMART Health Cards (SHC) & WHO GDHCN VHL hardcode \`ES256\` (P-256)**.
+
+### Proposed Change
+1. **Immediate classical floor (\`ES384\` / P-384):** Default new FHIR R6 and IPS signing keys and PKI hierarchies to P-384 (\`ES384\`, adding only +42 chars to a \`kid\`-only detached JWS: 462 vs. 420 chars) and prohibit ECDSA P-256 CA certificates before 2027-03-15.
+2. **Post-quantum profiling & archive counter-signing (\`ML-DSA-65\` / RFC 9964):** Profile RFC 9964 \`ML-DSA-65\` and \`ML-DSA-87\` (\`kty: "AKP"\`) in FHIR R6 \`signatures.html\` and IPS IG, and endorse FHIR R6 multi-target counter-signing (\`target: ["#/", prov1FullUrl]\`) as a built-in, non-destructive **PQC archive notary pattern** over existing \`ES256\` bundles (verified live over FHIRsmith \`Bundle/15\`: 3,309-byte raw signature, 4,752-char detached JWS, 6,336-char \`Signature.data\`).
+3. **Un-hardcode \`ES256\` in SMART Health Cards & WHO GDHCN VHL:** Open coordinated spec updates to permit \`ES384\` immediately across SHC/VHL trust frameworks and support \`ML-DSA-65\` for SMART Health Links (SHL) and non-QR payloads where the 3.3 KB signature easily fits.`,
     },
   ],
 };

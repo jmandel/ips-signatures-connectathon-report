@@ -35,10 +35,11 @@ export function toUrnOid(code: string): string {
 }
 
 /**
- * Return the JOSE algorithms valid for a given Node/Bun KeyObject (matches FHIRsmith `algsForKey`).
+ * Return the JOSE algorithms valid for a given Node/Bun KeyObject
+ * (superset of FHIRsmith `algsForKey`, adding RFC 9964 ML-DSA-44/65/87).
  */
 export function allowedJwsAlgsForKey(key: crypto.KeyObject): JwsAlgorithm[] {
-  switch (key.asymmetricKeyType) {
+  switch (key.asymmetricKeyType as string | undefined) {
     case "ec": {
       const curve = key.asymmetricKeyDetails?.namedCurve;
       if (curve === "prime256v1") return ["ES256"];
@@ -52,6 +53,12 @@ export function allowedJwsAlgsForKey(key: crypto.KeyObject): JwsAlgorithm[] {
       return ["PS256", "PS384", "PS512"];
     case "ed25519":
       return ["Ed25519", "EdDSA"];
+    case "ml-dsa-44":
+      return ["ML-DSA-44"];
+    case "ml-dsa-65":
+      return ["ML-DSA-65"];
+    case "ml-dsa-87":
+      return ["ML-DSA-87"];
     default:
       return [];
   }
@@ -71,7 +78,13 @@ export function jwsSignBytes(
     );
   }
 
-  if (alg === "Ed25519" || alg === "EdDSA") {
+  if (
+    alg === "Ed25519" ||
+    alg === "EdDSA" ||
+    alg === "ML-DSA-44" ||
+    alg === "ML-DSA-65" ||
+    alg === "ML-DSA-87"
+  ) {
     return crypto.sign(null, data, key);
   }
 

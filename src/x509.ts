@@ -185,7 +185,8 @@ function encodeKeyUsage(isCa: boolean): Buffer {
 export interface CertCreationOptions {
   subject: DnFields;
   issuer?: { dn: DnFields; privateKeyPem: string };
-  keyType?: "ec-p256" | "rsa-2048";
+  /** Key type for the generated certificate. Defaults to `"ec-p384"` (secp384r1). */
+  keyType?: "ec-p384" | "ec-p256" | "rsa-2048";
   isCa?: boolean;
   sans?: SanEntry[];
   validFrom?: Date;
@@ -225,11 +226,13 @@ export function derBase64ToCertPem(b64: string): string {
  * using Node/Bun's built-in `node:crypto` + ASN.1 DER encoding.
  */
 export function generateX509Certificate(opts: CertCreationOptions): GeneratedCertBundle {
-  const keyType = opts.keyType ?? "ec-p256";
+  const keyType = opts.keyType ?? "ec-p384";
   const { publicKey, privateKey } =
-    keyType === "ec-p256"
-      ? crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" })
-      : crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+    keyType === "ec-p384"
+      ? crypto.generateKeyPairSync("ec", { namedCurve: "secp384r1" })
+      : keyType === "ec-p256"
+        ? crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" })
+        : crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
 
   const privateKeyPem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
   const publicKeyPem = publicKey.export({ type: "spki", format: "pem" }).toString();
@@ -239,12 +242,26 @@ export function generateX509Certificate(opts: CertCreationOptions): GeneratedCer
     ? crypto.createPrivateKey(opts.issuer.privateKeyPem)
     : privateKey;
   const issuerKeyType = issuerKey.asymmetricKeyType;
+  const issuerCurve = issuerKey.asymmetricKeyDetails?.namedCurve;
 
-  // Signature AlgorithmIdentifier
-  const sigAlgId =
-    issuerKeyType === "ec"
-      ? derSequence([derOid("1.2.840.10045.4.3.2")]) // ecdsa-with-SHA256
-      : derSequence([derOid("1.2.840.113549.1.1.11"), derNull()]); // sha256WithRSAEncryption
+  // Signature AlgorithmIdentifier & digest algorithm
+  let sigAlgId: Buffer;
+  let sigDigest: string;
+  if (issuerKeyType === "ec") {
+    if (issuerCurve === "secp384r1") {
+      sigAlgId = derSequence([derOid("1.2.840.10045.4.3.3")]); // ecdsa-with-SHA384
+      sigDigest = "sha384";
+    } else if (issuerCurve === "secp521r1") {
+      sigAlgId = derSequence([derOid("1.2.840.10045.4.3.4")]); // ecdsa-with-SHA512
+      sigDigest = "sha512";
+    } else {
+      sigAlgId = derSequence([derOid("1.2.840.10045.4.3.2")]); // ecdsa-with-SHA256
+      sigDigest = "sha256";
+    }
+  } else {
+    sigAlgId = derSequence([derOid("1.2.840.113549.1.1.11"), derNull()]); // sha256WithRSAEncryption
+    sigDigest = "sha256";
+  }
 
   const serial = crypto.randomBytes(16);
   serial[0] = serial[0]! & 0x7f; // positive
@@ -277,7 +294,7 @@ export function generateX509Certificate(opts: CertCreationOptions): GeneratedCer
     derExplicit(3, derSequence(extensions)),
   ]);
 
-  const signature = crypto.sign("sha256", tbsCertificate, issuerKey);
+  const signature = crypto.sign(sigDigest, tbsCertificate, issuerKey);
   const certDer = derSequence([tbsCertificate, sigAlgId, derBitString(signature)]);
   const certificatePem = derToPem(certDer, "CERTIFICATE");
 

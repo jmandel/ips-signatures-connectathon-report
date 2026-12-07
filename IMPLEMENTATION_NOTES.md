@@ -119,7 +119,7 @@ Several minor but interoperability-breaking details are underspecified in R6 §6
 2. **`crit` header**: JAdES requires `sigT` and `srCms` to be listed in RFC 7515 `crit` (`"crit": ["sigT", "srCms"]`), whereas R6's worked example **omits `crit`** (likely because standard JOSE libraries reject any `crit` parameter they don't natively recognize, especially FHIR's custom `canon` header). **Decision:** Omit `crit` to match the R6 worked example and avoid breaking generic JOSE verifiers.
 3. **`srCms.commId.id` prefix**: FHIR `Signature.type.code` uses bare OIDs (`"1.2.840.10065.1.12.1.1"` with `system: "urn:iso-astm:E1762-95:2013"`), whereas the R6 worked example's JWS `srCms[0].commId.id` prefixes `urn:oid:` (`"urn:oid:1.2.840.10065.1.12.1.1"`). The prose says *"SHALL contain the same values"* without specifying the `urn:oid:` transform. **Decision:** Emit `urn:oid:<oid>` in `srCms` (matching the worked example) and normalize away any leading `urn:oid:` when checking agreement in `verify.ts`.
 4. **`sigT` vs FHIR timestamp equality**: `Signature.when` is a FHIR `instant`, `Provenance.occurredDateTime` is a FHIR `dateTime`, and JAdES `sigT` is UTC RFC 3339. **Decision:** Emit UTC second-precision ISO-8601 (`YYYY-MM-DDTHH:MM:SSZ`) for all three, and compare by parsed UTC epoch millisecond in `verify.ts` (so `+00:00` vs `Z` or `.000Z` won't cause false failures).
-5. **Signing algorithm (`alg`)**: R6 does not mandate a specific `alg` (its worked example uses `RS256`; modern healthcare ecosystems like SMART Health Cards and EU eIDAS often prefer `ES256`). **Decision:** Support `ES256`, `ES384`, `ES512`, `RS256`, and `PS256` (using IEEE P1363 raw `r||s` signature encoding for ECDSA per RFC 7515/7518). Our demo uses `ES256` for the Practitioner Author signature and `RS256` for the Custodian counter-signature.
+5. **Signing algorithm (`alg`) & Dec 2026 Post-Quantum / P-384 Upgrade**: R6 does not mandate a specific `alg` (its worked example uses `RS256`; healthcare profiles like SMART Health Cards historically defaulted to `ES256`). **Baseline decision:** Support `ES256`, `ES384`, `ES512`, `RS256`, and `PS256` (IEEE P1363 raw `r||s` ECDSA encoding per RFC 7515/7518). **Dec 7 Afternoon PQC Addendum:** Following Dec 2–5, 2026 advisories—NSA/CISA `PP-26-4956` naming P-384/P-521 interim + CNSA 2.0 `ML-DSA` while omitting P-256/Ed25519, NIST accelerating IR 8547 deprecation timelines, and Chrome 164+/Edge distrusting ECDSA P-256 CA chains starting 2027-03-15—we upgraded `generateX509Certificate()` and our demos to **`ec-p384` (`ES384`)** by default and added **IETF RFC 9964 `ML-DSA-44` / `ML-DSA-65` / `ML-DSA-87`** (`kty: "AKP"` JWK + SPKI PEM) plus `Ed25519` and `RS/PS384/512`.
 
 ---
 
@@ -214,18 +214,18 @@ Under strict RFC 2045 §5.1, parameter values containing `:` or `/` (`tspecials`
 
 ---
 
-## 5. Connectathon Interoperability Testing (HealthIntersections FHIRsmith)
+## 5. Connectathon Interoperability Testing & Post-Quantum Hardening (HealthIntersections FHIRsmith)
 
-See [CONNECTATHON_REPORT.md](./CONNECTATHON_REPORT.md) for the full bidirectional interoperability test report against Grahame Grieve's live FHIRsmith server (`https://www.healthintersections.com.au/ips/general`), including exact attribution of spec ambiguities, fixes made to this codebase (`provenance-participant-type` dual coding, RFC 9110 quoted `targetFormat`, `Ed25519`, `crit`/`b64:false`/`alg` security checks, async JWK permalink resolution, legacy `Bundle.signature` handling), and bugs found in FHIRsmith and `org.hl7.fhir.core`.
+See [CONNECTATHON_REPORT.md](./CONNECTATHON_REPORT.md) for the full bidirectional interoperability test report against Grahame Grieve's live FHIRsmith server (`https://www.healthintersections.com.au/ips/general`), including exact attribution of spec ambiguities, fixes made to this codebase (`provenance-participant-type` dual coding, RFC 9110 quoted `targetFormat`, P-384 `ES384` PKI defaults, RFC 9964 `ML-DSA-44`/`65`/`87` + `AKP` JWK, `Ed25519`, `crit`/`b64:false`/`alg` security checks, async JWK permalink resolution, legacy `Bundle.signature` handling), and bugs found in FHIRsmith and `org.hl7.fhir.core`.
 
 ## 6. Running the End-to-End Examples
 
 ```bash
-# Run full test suite (16 tests, 68 assertions: HL7 R6 worked example + IPS signing +
-# Connectathon interop with captured FHIRsmith Bundle/15, Bundle/6, Ed25519, & crit checks)
+# Run full test suite (19 tests, 110 assertions: HL7 R6 worked example + IPS signing +
+# Connectathon interop with FHIRsmith Bundle/15 & Bundle/6, P-384 ES384, & RFC 9964 ML-DSA-65 PQC)
 bun test
 
-# Run the local dual-signed IPS demo (writes out/signed-ips-bundle.json)
+# Run the local P-384 ES384 + RS256 dual-signed IPS demo (writes out/signed-ips-bundle.json)
 bun run demo
 
 # Run the live Connectathon round-trip against https://www.healthintersections.com.au/ips/general

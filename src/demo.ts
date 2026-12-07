@@ -15,10 +15,10 @@ const outPath = path.join(rootDir, "out", "signed-ips-bundle.json");
 
 const ipsBundle: FhirBundle = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
 
-console.log("=== 1. Provisioning Dev PKI (Root CA -> Practitioner + Custodian Org) ===");
+console.log("=== 1. Provisioning Dev PKI (P-384 Root CA -> P-384 Practitioner + RSA-2048 Custodian Org) ===");
 const ca = generateX509Certificate({
   subject: { C: "NL", O: "IPS Demo Trust Anchor", CN: "IPS Demo Root CA" },
-  keyType: "ec-p256",
+  keyType: "ec-p384",
   isCa: true,
 });
 
@@ -32,7 +32,7 @@ const practitionerCert = generateX509Certificate({
     CN: "Beetje van Hulp",
   },
   issuer: { dn: ca.dn, privateKeyPem: ca.privateKeyPem },
-  keyType: "ec-p256",
+  keyType: "ec-p384",
   sans: [
     { type: "uri", value: practitionerFullUrl },
     { type: "uri", value: "urn:oid:2.16.528.1.1007.3.1:129854633" },
@@ -60,12 +60,12 @@ console.log(`Root CA Subject:      ${ca.rfc4514Subject}`);
 console.log(`Practitioner Subject: ${practitionerCert.rfc4514Subject}`);
 console.log(`Custodian Subject:    ${custodianCert.rfc4514Subject}\n`);
 
-console.log("=== 2. Author Signs IPS Bundle (ES256, json#document, targets: ['#/', '#']) ===");
+console.log("=== 2. Author Signs IPS Bundle (ES384, json#document, targets: ['#/', '#']) ===");
 const authorSign = signIpsBundle(ipsBundle, {
   signer: {
     privateKeyPem: practitionerCert.privateKeyPem,
     certificateChainPem: [practitionerCert.certificatePem, ca.certificatePem],
-    alg: "ES256",
+    alg: "ES384",
     who: {
       reference: practitionerFullUrl,
       identifier: {

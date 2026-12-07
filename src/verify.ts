@@ -47,7 +47,13 @@ function jwsVerifyBytes(
   const data = Buffer.from(signingInput, "utf8");
   const sig = Buffer.from(signatureB64u, "base64url");
 
-  if (alg === "Ed25519" || alg === "EdDSA") {
+  if (
+    alg === "Ed25519" ||
+    alg === "EdDSA" ||
+    alg === "ML-DSA-44" ||
+    alg === "ML-DSA-65" ||
+    alg === "ML-DSA-87"
+  ) {
     return crypto.verify(null, data, publicKey, sig);
   }
 
@@ -639,14 +645,26 @@ function verifySingleProvenanceSignature(
   let signerSubject: string | undefined;
   let signerSans: string[] = [];
   let chainTrusted: boolean | undefined;
+  const x5cP256CaSubjects: string[] = [];
 
   if (Array.isArray(header.x5c) && header.x5c.length > 0) {
     try {
       const chainPems = header.x5c.map(derBase64ToCertPem);
-      leafCert = new crypto.X509Certificate(chainPems[0]!);
+      const chainCerts = chainPems.map((p) => new crypto.X509Certificate(p));
+      leafCert = chainCerts[0]!;
       publicKey = leafCert.publicKey;
       signerSubject = x509ToRfc4514Subject(leafCert);
       signerSans = extractSans(leafCert).map((s) => s.raw);
+
+      for (const c of chainCerts) {
+        if (
+          c.ca &&
+          c.publicKey.asymmetricKeyType === "ec" &&
+          c.publicKey.asymmetricKeyDetails?.namedCurve === "prime256v1"
+        ) {
+          x5cP256CaSubjects.push(x509ToRfc4514Subject(c));
+        }
+      }
 
       const checkDate =
         options.checkCertValidityAt ??
@@ -748,6 +766,29 @@ function verifySingleProvenanceSignature(
       signerSans,
       chainTrusted,
     });
+  }
+
+  // 10c. Cryptographic posture advisory (Dec 2026 NSA/CISA PP-26-4956, NIST, Chrome 164+ P-256 CA cutoff)
+  const isP256Sig =
+    header.alg === "ES256" ||
+    (publicKey.asymmetricKeyType === "ec" &&
+      publicKey.asymmetricKeyDetails?.namedCurve === "prime256v1");
+  if (isP256Sig || x5cP256CaSubjects.length > 0) {
+    const reasons: string[] = [];
+    if (isP256Sig) {
+      reasons.push(`signature uses ${header.alg} (ECDSA P-256)`);
+    }
+    if (x5cP256CaSubjects.length > 0) {
+      reasons.push(
+        `x5c CA certificate(s) use ECDSA P-256 (${x5cP256CaSubjects.join("; ")}) — banned by Chrome 164+/Edge starting 2027-03-15`,
+      );
+    }
+    addCheck(
+      "crypto-p256-advisory",
+      true,
+      `Dec 2026 NIST/NSA/Chrome P-256 advisory: ${reasons.join("; ")}. Prefer ES384 (P-384) interim or RFC 9964 ML-DSA-65/87 for long-lived clinical documents.`,
+      "info",
+    );
   }
 
   // 11. Reconstruct canonical payload and verify JWS signature cryptographically

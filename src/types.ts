@@ -138,7 +138,24 @@ export type JwsAlgorithm =
   | "PS384"
   | "PS512"
   | "Ed25519"
-  | "EdDSA";
+  | "EdDSA"
+  | "ML-DSA-44"
+  | "ML-DSA-65"
+  | "ML-DSA-87";
+
+/**
+ * RFC 9964 Algorithm Key Pair (AKP) public JWK representation for post-quantum
+ * algorithms such as ML-DSA-44, ML-DSA-65, and ML-DSA-87.
+ */
+export interface AkpJsonWebKey {
+  kty: "AKP";
+  alg: "ML-DSA-44" | "ML-DSA-65" | "ML-DSA-87" | string;
+  pub: string;
+  kid?: string;
+  use?: string;
+  key_ops?: string[];
+  [key: string]: unknown;
+}
 
 export interface JadesSrCm {
   commId: {
@@ -173,7 +190,7 @@ export interface FhirJwsProtectedHeader {
 export type CompatibilityProfile = "r4-compat" | "r6-strict";
 
 export interface SignerIdentity {
-  /** Private key PEM (EC P-256/P-384/P-521, RSA, or Ed25519). */
+  /** Private key PEM (EC P-256/P-384/P-521, RSA, Ed25519, or RFC 9964 ML-DSA-44/65/87). */
   privateKeyPem: string;
   /** Optional certificate chain PEMs (leaf certificate first, optional intermediates/CA after). */
   certificateChainPem?: string[];
@@ -228,10 +245,12 @@ export interface SignIpsOptions {
   stripLegacyBundleSignature?: boolean;
 }
 
+export type AnyJsonWebKey = JsonWebKey | AkpJsonWebKey;
+
 export type ResolvedPublicKey =
   | string // PEM public key or X.509 certificate
-  | JsonWebKey
-  | { publicKeyPem?: string; jwk?: JsonWebKey; certPem?: string; kid?: string };
+  | AnyJsonWebKey
+  | { publicKeyPem?: string; jwk?: AnyJsonWebKey; certPem?: string; kid?: string };
 
 export type SyncKeyResolver = (
   kid: string,

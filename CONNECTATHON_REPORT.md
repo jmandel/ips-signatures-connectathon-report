@@ -15,15 +15,15 @@ We ran a full Connectathon-style bidirectional interoperability test against `ht
 
 - **Core cryptographic wire format matched byte-for-byte on the very first attempt.** Both implementations independently converged on embedded `Provenance` (`target: [{ reference: "#/" }]`), `json#document` canonicalization over RFC 8785 JCS, detached compact JWS (`header..signature`), double-Base64 encoding in `Signature.data`, `typ: "JOSE"`, `sigT`, `canon`, `srCms` (`urn:oid:...`), R4-compatible `Provenance.recorded` + `Signature.type/when/who`, and multi-target canonical arrays for counter-signing (`["#/", prov1FullUrl]`).
 - **Four concrete interop incompatibilities / divergences** were uncovered during live testing (two caused initial failure when verifying FHIRsmith's `Bundle/15`, a third broke cryptographic verification on AU `Bundle/6`, and a fourth broke `#` self-signing with accompanying `image/png` signatures in FHIRsmith).
-- After updating our implementation, **100% bidirectional verification now passes**, including a **cross-implementation dual-signed IPS Bundle** (Signature 1 generated live by FHIRsmith -> Counter-signed by `ips-r6-signing` -> Verified cleanly by **both** verifiers).
+- After updating our implementation, **100% bidirectional verification passes**—including a **cross-implementation dual-signed IPS Bundle** (`Bundle/15` signed by FHIRsmith `ES256` -> counter-signed by `ips-r6-signing` with P-384 `ES384` and verified by **both** verifiers) plus **RFC 9964 `ML-DSA-65` post-quantum counter-signing** prompted by Dec 2–5, 2026 NSA/NIST/Chrome advisories against ECDSA P-256.
 
 | Test Scenario | Before Interop Fixes | After Interop Fixes | Notes |
 | --- | --- | --- | --- |
 | Our verifier ← FHIRsmith live `Bundle/15` (`system-sign=true`) | **FAIL** (2 failures: `agent.type` dual-coding mismatch + `kid`-only key discovery; **crypto itself PASSED!**) | **PASS** (0 errors, 0 warnings) | Verified live via allowlisted JWK permalink resolver + offline fixture |
 | Our verifier ← FHIRsmith live `Bundle/6` (has legacy R4 `Bundle.signature` `image/png`) | **FAIL** (crypto FAILED because FHIRsmith strips `Bundle.signature` while we kept it!) | **PASS with warning** (strict R6 mode still flags divergence) | Exposes undocumented R4-to-R6 `Bundle.signature` canonicalization ambiguity |
-| FHIRsmith `verify()` ← Our dual-signed `out/signed-ips-bundle.json` (ES256 `#` self-sign + RS256 counter-sign) | **PASS** (0 errors, 0 warnings) | **PASS** (0 errors, 0 warnings) | Worked out-of-the-box! |
+| FHIRsmith `verify()` ← Our dual-signed `out/signed-ips-bundle.json` (`#` self-sign + RS256 counter-sign) | **PASS** (0 errors, 0 warnings) | **PASS** (0 errors, 0 warnings) | Worked out-of-the-box; upgraded CA & Practitioner to P-384 `ES384` (`M6`) |
 | FHIRsmith `verify()` ← Our `r6-strict` Bundle (omits `Signature.type/when/who`) | **PASS** (0 errors, 0 warnings — *but see FHIRsmith bug G2 below*) | **PASS** | FHIRsmith skipped `srCms` & `sigT` checks when `Signature.type/when` absent |
-| Bidirectional: FHIRsmith signs `Bundle/15` → We counter-sign (`#/` + FHIRsmith `fullUrl`) → Both verify | N/A | **PASS in BOTH verifiers** | Saved to `out/connectathon-dual-signed-bundle-15.json` |
+| Bidirectional / PQC: FHIRsmith signs `Bundle/15` (`ES256`) → We counter-sign (`#/` + FHIRsmith `fullUrl`) with `ES384` & RFC 9964 `ML-DSA-65` | N/A | **PASS** (`ES384` in BOTH verifiers; `ML-DSA-65` PQC verified) | Saved to `out/connectathon-dual-signed-bundle-15.json` (`M6`, `CC-5`) |
 | FHIRsmith `verify()` ← `#` self-signed Provenance with forged `image/png` added | **FALSE POSITIVE in FHIRsmith!** | Documented as FHIRsmith bug **G1** | FHIRsmith deletes all of `Provenance.signature` instead of only digital sigs |
 
 ---
@@ -57,17 +57,22 @@ These divergences happened because two careful readers of `https://build.fhir.or
    - **What happened:** R6 says they *"SHALL agree"* without specifying precision or clock-skew tolerance. We initially required exact millisecond equality (`0ms`); FHIRsmith and HL7 core's validator allow `TIME_TOLERANCE_MS = 2000` (2 seconds).
    - **Resolution:** Added configurable `timeToleranceMs` (default `2000ms`) in `verify.ts`.
 
+6. **S6 — No Post-Quantum / Algorithm-Deprecation Roadmap or RFC 9964 (`ML-DSA` / `AKP`) Guidance**
+   - **What happened:** R6 `signatures.html` illustrates `RS256` without algorithm-agility or deprecation guidance and omits IETF RFC 9964 (`ML-DSA-44`/`65`/`87` + `kty: "AKP"` JWK), despite 7–30+ year clinical retention mandates and Dec 2–5, 2026 advisories against ECDSA P-256 (NSA/CISA `PP-26-4956` naming P-384/P-521 interim + CNSA 2.0 `ML-DSA` while omitting P-256/Ed25519; NIST accelerating IR 8547 deprecation timelines; Chrome 164+/Edge banning ECDSA P-256 CA chains starting 2027-03-15).
+   - **Resolution:** Upgraded our PKI/demos to `ES384` (P-384), implemented RFC 9964 `ML-DSA-44`/`65`/`87` + `AKP` JWK, added non-blocking P-256 `info` advisories, and drafted `JIRA-3` + `CC-5`.
+
 ---
 
 ### B. Mistakes & Oversights in OUR Implementation (Fixed)
 
-Honest self-critique from comparing line-by-line with `fhirsmith-signatures.js`:
+Honest self-critique from comparing line-by-line with `fhirsmith-signatures.js` and Dec 2–5, 2026 cryptographic advisories:
 
 1. **M1 — Missing RFC 7515 §4.1.11 `crit` Header Validation and `b64: false` Rejection:** Our initial `verify.ts` ignored `header.crit` (violating RFC 7515, which *requires* rejecting unrecognized critical headers!) and did not reject `header.b64 === false` (RFC 7797 unencoded detached payloads) or `alg: "none"` / symmetric `HS*` algorithms. **Fixed in `src/verify.ts`** (now accepts `crit` subset of `['sigT', 'srCms', 'canon']`, rejects unknown `crit`, `b64: false`, `none`, and `HS*`).
-2. **M2 — Missing Key-Type / Curve vs. `alg` Consistency Check:** Our initial `verify.ts` passed `header.alg` straight to `crypto.verify` without validating that `alg` matches the public key's type and curve (e.g., P-256 ↔ `ES256`). **Fixed in `src/sign.ts` & `src/verify.ts`** via `allowedJwsAlgsForKey()`.
+2. **M2 — Missing Key-Type / Curve vs. `alg` Consistency Check:** Our initial `verify.ts` passed `header.alg` straight to `crypto.verify` without validating that `alg` matches the public key's type and curve (e.g., P-384 ↔ `ES384`). **Fixed in `src/sign.ts` & `src/verify.ts`** via `allowedJwsAlgsForKey()`.
 3. **M3 — Missing `Ed25519` / `EdDSA` (RFC 9864) and `RS384`/`RS512`/`PS384`/`PS512` Support:** FHIRsmith supports `Ed25519` (RFC 9864) and all standard RSA/PSS SHA-384/512 variants; our initial implementation only supported `ES256`/`ES384`/`ES512`/`RS256`/`PS256`. **Fixed in `src/sign.ts` & `src/verify.ts`.**
 4. **M4 — Overly Rigid `type-provenance-signature-agreement` Check:** Checking exact full-set equality on `Provenance.agent.type.coding` vs `Signature.type` rejected valid dual-coded R4 Provenances (`ASTM + provenance-participant-type`). **Fixed in `src/verify.ts`.**
-5. **M5 — Synchronous-only `keyResolver` Limited to PEM Strings:** Our initial `keyResolver` only accepted synchronous PEM strings (not JWKs or async lookups). **Fixed** with `ResolvedPublicKey` (PEM/cert/JWK) and `verifyIpsBundleAsync()`.
+5. **M5 — Synchronous-only `keyResolver` Limited to PEM Strings:** Our initial `keyResolver` only accepted synchronous PEM strings (not JWKs or async lookups). **Fixed** with `ResolvedPublicKey` (PEM/cert/JWK including `AKP`) and `verifyIpsBundleAsync()`.
+6. **M6 — Defaulted Demo & X.509 CA/Leaf Keys to ECDSA P-256 (`ES256`) and Lacked RFC 9964 `ML-DSA`:** Our initial `src/x509.ts` and demos defaulted Root CA and Practitioner certs to `ec-p256` (`ES256`) — the exact ECDSA P-256 CA key class Chrome 164+/Edge bans on 2027-03-15. **Fixed:** Upgraded `generateX509Certificate()` and both demos to `ec-p384` (`ES384`: 96 B raw sig, 462-char `kid`-only detached JWS vs. 420-char `ES256`), added RFC 9964 `ML-DSA-44`/`65`/`87` (`AKP` JWK & SPKI PEM), and proved `ML-DSA-65` post-quantum counter-signing (3,309 B raw sig, 4,752-char detached JWS, 6,336-char `Signature.data`) over FHIRsmith's `ES256` `Bundle/15`.
 
 ---
 
@@ -97,6 +102,9 @@ Honest self-critique from comparing line-by-line with `fhirsmith-signatures.js`:
 6. **G6 (Policy Tension in FHIRsmith `ips/signatures.js:431-434`) — Hard Rejection of Non-`#document` Canonicalizations (IPS High Water Mark Impact):**
    - FHIRsmith rejects full `http://hl7.org/fhir/canonicalization/json` with an error because the server replaces `Bundle.id` and `Bundle.meta` on `POST /Bundle`. While completely understandable for a RESTful `/Bundle` repository, it means a sender who uses full `json` canonicalization to protect IPS **"High Water Mark"** confidentiality/refrain labels in `Bundle.meta.security` cannot verify cleanly if ingested via `POST /ips/general/Bundle` (only via immutable `/Binary` storage or if a future canonicalization preserves `Bundle.meta.security` while omitting `Bundle.id`/`versionId`/`lastUpdated`).
 
+7. **G7 (Crypto Posture Gap in FHIRsmith `ips/signatures.js:148` & `algsForKey()`) — `signingKeyTypes` Ranks `EC-P256` #1 ("best first"), Runs a Live P-256 System Key, and Lacks `ML-DSA`:**
+   - FHIRsmith orders `signingKeyTypes` with `EC-P256` ranked #1 ("best first"), signs live `$document?system-sign=true` bundles with an ECDSA P-256 JWK, and omits RFC 9964 `ML-DSA-44`/`65`/`87` (`kty: "AKP"`) from `algsForKey()`. Following Dec 2–5, 2026 NSA (`PP-26-4956`), NIST, and Chrome 164+ P-256 advisories, `EC-P384` should be reordered ahead of `EC-P256` immediately, the system signing key rotated to P-384 (keeping the P-256 JWK permalink active for historical verification), and `ML-DSA-65`/`87` added.
+
 ---
 
 ## 3. Recommended Action Items / Trackers for HL7 Connectathon Report-Out
@@ -105,17 +113,18 @@ Honest self-critique from comparing line-by-line with `fhirsmith-signatures.js`:
 1. **Clarify `Provenance.agent.type` vs. `Signature.type` (§6.1.2.2.6 & §6.1.2.2.8):** Resolve the SHALL vs. SHOULD-NOT contradiction, and explicitly allow `Provenance.agent.type.coding` to carry a `provenance-participant-type` role coding (`author`/`verifier`/`custodian`) alongside the ASTM E1762-95(2013) coding without violating agreement.
 2. **Fix `targetFormat` quoting & typos:** Quote the `canonicalization="..."` parameter per RFC 9110; fix `"Bundle.metadata"` → `"Bundle.meta"` (§6.1.2.2.4); remove stale *"where id is the id of the Bundle"* after `#/` (§6.1.2.2.9); update the §6.1.2.3 worked examples to use embedded `Provenance` with `#/`.
 3. **Resolve Compact JWS vs. JAdES-B-T / B-LTA impossibility (§6.1.2.2.6):** Either permit `application/jose+json` (Flattened JWS JSON Serialization with `etsiU`) for JAdES-B-T/B-LTA, or scope Compact Serialization explicitly to JAdES-B-B.
-4. **Clarify `kid`-only (non-X.509) `Signature.who` semantics & key discovery:** Specify how `who` binds to a raw JWK when `x5c` is absent, and provide guidance (including SSRF warnings) on `kid` / JWK discovery.
+4. **Clarify `kid`-only (non-X.509) `Signature.who` semantics, key discovery & post-quantum algorithms:** Specify how `who` binds to a raw JWK when `x5c` is absent, add SSRF host-allowlist guidance, recommend `ES384` (P-384) as interim classical baseline + IETF RFC 9964 `ML-DSA-65`/`87` (`AKP` JWK) for long-lived records, and warn against ECDSA P-256 CA roots.
 5. **Specify `Bundle.signature` handling for R4-migrated Bundles** and document `TIME_TOLERANCE_MS` (or instant comparison rules) for `sigT` vs. `when` / `occurredDateTime`.
 6. **Consider a canonicalization variant (or guidance) for `Bundle.meta.security`:** Document clearly that `json#document` leaves IPS "High Water Mark" security labels unsigned.
 
 ### For `org.hl7.fhir.core` (`BundleValidator` / `PublisherSigner`)
-- Remove the **entire** `Bundle.entry` object (not just `entry.resource`) for embedded signing Provenances, and add counter-signing (`target` array) + `Ed25519` (RFC 9864) support.
+- Remove the **entire** `Bundle.entry` object (not just `entry.resource`) for embedded signing Provenances, and add counter-signing (`target` array), `ES384` defaults, `Ed25519`, and RFC 9964 `ML-DSA` support.
 
 ### For HealthIntersections FHIRsmith (`ips/signatures.js`)
 - **Fix `#` self-signing (line 239):** Filter out only digital signatures from `Provenance.signature` (keeping `image/*` / non-digital signatures covered by `#`), deleting `signature` only if empty.
 - **Fix R6-strict fallback checks (lines 518–540):** Fall back to `Provenance.occurredDateTime` and `Provenance.agent[].type` when `Signature.when` / `Signature.type` are omitted, and check all `srCms` entries.
 - **Add X.509 `who` matching & validity-window check** for `x5c` certificates.
+- **Reorder `EC-P384` ahead of `EC-P256` (line 148)**, rotate the live system signing key to P-384, and add RFC 9964 `ML-DSA-65`/`87` (`kty: "AKP"`) in `algsForKey()`.
 - **Reconsider mutating `Composition.section` post-signing for `patient-notes=true`:** Appending LOINC `51855-5` after signing breaks every standard external R6 verifier.
 
 ---
@@ -123,13 +132,14 @@ Honest self-critique from comparing line-by-line with `fhirsmith-signatures.js`:
 ## 4. Reproducing Our Connectathon Tests
 
 ```bash
-cd /home/jmandel/.gemini/antigravity-cli/scratch/ips-r6-signing
+git clone https://github.com/jmandel/ips-signatures-connectathon-report.git
+cd ips-signatures-connectathon-report
 
-# 1. Run full offline unit + Connectathon interop test suite (16 tests, 68 assertions)
+# 1. Run full offline unit + Connectathon interop + P-384 / ML-DSA-65 PQC suite (19 tests, 110 assertions)
 bun test
 
 # 2. Run LIVE Connectathon round-trip against https://www.healthintersections.com.au/ips/general
-#    (fetches live signed Bundle/15, resolves FHIRsmith JWK, verifies, counter-signs, re-verifies)
+#    (fetches live signed Bundle/15, resolves FHIRsmith JWK, verifies, counter-signs with P-384 ES384, re-verifies)
 bun run connectathon
 ```
 
@@ -196,7 +206,7 @@ The following draft issues are structured for filing in HL7 Jira (and companion 
 - **Proposed Resolution:**
   Add explicit normative bullets in §6.1.2.2.6:
   - `srCms[].commId.id` SHALL encode ASTM OIDs as `urn:oid:<oid>` (and verifiers SHALL match all `srCms` entries, not only index 0).
-  - JWS signatures SHALL use base64url-encoded payloads (`b64: false` SHALL NOT be used) and asymmetric algorithms (`alg` SHALL NOT be `none` or `HS*`); recommend `ES256`, `RS256`/`PS256`, or `Ed25519` (RFC 9864).
+  - JWS signatures SHALL use base64url-encoded payloads (`b64: false` SHALL NOT be used) and asymmetric algorithms (`alg` SHALL NOT be `none` or `HS*`); enforce key-curve/parameter-set `alg` consistency and recommend **`ES384` (ECDSA P-384)** as the preferred interim classical default plus **`ML-DSA-65` / `ML-DSA-87` (RFC 9964, `kty: "AKP"`)** for post-quantum clinical durability (retaining legacy `ES256`/`RS256`/`PS256`/`Ed25519` verification during migration while warning against ECDSA P-256 CA trust anchors ahead of Chrome 164+/Edge's 2027-03-15 cutoff).
   - Verifiers SHALL enforce RFC 7515 `crit` processing and recognize `sigT`, `srCms`, and `canon` if present in `crit`.
   - Define timestamp agreement on UTC instant value (recommending UTC `YYYY-MM-DDTHH:MM:SSZ` emission and permitting a small tolerance such as ±2 seconds when comparing `sigT`, `when`, and `occurredDateTime`).
   - Scope the X.509 Subject DN / SAN matching requirement on `who` to signatures backed by an X.509 certificate (`x5c` or cert-backed `kid`), and add a Security Note warning verifiers NOT to dereference untrusted URLs (`x5u`, `jku`, `who.identifier.value`) without an explicit host allowlist (SSRF prevention).
@@ -310,5 +320,13 @@ These issues span **multiple specifications and reference implementations** and 
 - **Proposed Change:**
   1. Fix the entry-removal stub bug + add counter-signing & `Ed25519` in `org.hl7.fhir.core`.
   2. Fix the `#` digital-only filter, `r6-strict` fallback checks, multi-`srCms`, and `x5c` `who`/validity checks in `FHIRsmith`.
-  3. Publish an **official HL7 FHIR R6 Digital Signature Conformance Test Vector Suite** (JSON files + test keys/certs) covering: (1) single `#/` signature (`r4-compat` and `r6-strict`), (2) `#` self-signing with accompanying `image/png`, (3) counter-signing `["#/", prov1FullUrl]`, (4) dual-coded `Provenance.agent.type`, (5) `ES256`/`RS256`/`Ed25519`, (6) `crit` header positive/negative cases, (7) decimal normalization (`70.50`), and (8) tamper-detection negative vectors.
+  3. Publish an **official HL7 FHIR R6 Digital Signature Conformance Test Vector Suite** (JSON files + test keys/certs) covering: (1) single `#/` signature (`r4-compat` and `r6-strict`), (2) `#` self-signing with accompanying `image/png`, (3) counter-signing `["#/", prov1FullUrl]`, (4) dual-coded `Provenance.agent.type`, (5) `ES384`/`ML-DSA-65`/`RS256`/`ES256`/`Ed25519`, (6) `crit` header positive/negative cases, (7) decimal normalization (`70.50`), and (8) tamper-detection negative vectors.
+
+#### Cross-Cutting Proposal 5: Post-Quantum & P-256 Migration Roadmap for Healthcare Signatures (FHIR R6, IPS, SMART Health Cards / VHL)
+- **Affected Specs / Groups:** HL7 Security WG + Patient Care WG (IPS) + SMART Health Cards / Links + WHO GDHCN (Verifiable Health Links)
+- **Problem:** Dec 2–5, 2026 advisories — NSA/CISA/ONCD `PP-26-4956` (*Immediate Actions to Push Toward Post-Quantum*, Dec 2) accelerating CNSA 2.0 (`ML-KEM`, `ML-DSA`) and naming **P-384 / P-521** interim while **omitting P-256 and Ed25519**; NIST (Dec 3) announcing an accelerated deprecation timeline faster than Oct 27 NIST IR 8547; and Chrome 164+ / Edge (Dec 3–5) setting a **March 15, 2027** cutoff to distrust ECDSA P-256 CA chains — collide directly with 7–30+ year medical record retention. Today FHIRsmith defaults to `EC-P256`, FHIR R6 `signatures.html` omits RFC 9964 (`ML-DSA-44`/`65`/`87` + `AKP` JWK), and **SMART Health Cards & WHO GDHCN VHL hardcode `ES256` (P-256)**.
+- **Proposed Change:**
+  1. **Immediate classical baseline (`ES384` / P-384):** Shift new FHIR R6 and IPS signing keys and PKI hierarchies to P-384 (`ES384`: 462-char `kid`-only detached JWS vs. 420-char `ES256`) and prohibit new ECDSA P-256 CA roots ahead of 2027-03-15.
+  2. **Post-quantum profiling & archive counter-signing (`ML-DSA-65` / RFC 9964):** Profile IETF RFC 9964 `ML-DSA-65` and `ML-DSA-87` (`kty: "AKP"`) in FHIR R6 and IPS IG, and endorse FHIR R6 multi-target counter-signing (`["#/", prov1FullUrl]`) as a non-destructive PQC archive notary path over legacy `ES256` bundles (verified over FHIRsmith `Bundle/15`: 3,309 B raw sig, 4,752-char detached JWS, 6,336-char `Signature.data`).
+  3. **Algorithm agility in SMART Health Cards & WHO GDHCN VHL:** Un-hardcode `ES256` to permit `ES384` immediately and support `ML-DSA-65` for SMART Health Links (SHL) and non-QR payloads.
 
