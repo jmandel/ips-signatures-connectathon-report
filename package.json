@@ -1,0 +1,13 @@
+{
+  "name": "ips-r6-signing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end FHIR R6 Digital Signatures (embedded Provenance + JWS + RFC 8785 JCS) applied to an HL7 International Patient Summary (IPS) Bundle, built with Bun + TypeScript.",
+  "scripts": {
+    "demo": "bun run src/demo.ts",
+    "connectathon": "bun run src/connectathon-demo.ts",
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit"
+  }
+}

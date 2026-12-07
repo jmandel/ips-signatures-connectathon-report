@@ -1,0 +1,1036 @@
+{
+  "resourceType": "Bundle",
+  "id": "15",
+  "meta": {
+    "lastUpdated": "2026-12-07T12:36:53.502Z"
+  },
+  "identifier": {
+    "system": "urn:ietf:rfc:3986",
+    "value": "urn:uuid:07be59d5-97bd-41c1-80f3-79d635d1f973"
+  },
+  "type": "document",
+  "timestamp": "2026-12-07T12:35:37.940Z",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:3310df0d-f60c-4649-9e07-352cc0d30bef",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "d0f51f33-728d-4df3-8ac2-aded14de5ffe",
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "60591-5",
+              "display": "Patient summary Document"
+            }
+          ]
+        },
+        "date": "2026-12-08",
+        "title": "Case Study of Rupa",
+        "section": [
+          {
+            "title": "Problem List",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11450-4",
+                  "display": "Problem list - Reported"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:e624f272-2b05-47e5-b869-9f5b676595b9"
+              },
+              {
+                "reference": "urn:uuid:59ec5f29-62ea-46d9-b466-d77d98c9a3de"
+              }
+            ],
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"ips-section\"><thead><tr><th>Problem</th><th>Category</th><th>Status</th><th>Recorded</th></tr></thead><tbody><tr><td>Acute respiratory infections</td><td>Problem List Item</td><td>Active / Provisional</td><td>07-Dec 26 12:07 (UTC)</td></tr><tr><td>Asthma - currently active</td><td>Problem List Item</td><td>Active / Confirmed</td><td>07-Dec 26 12:20 (UTC)</td></tr></tbody></table></div>"
+            }
+          },
+          {
+            "title": "Allergies and Intolerances",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48765-2",
+                  "display": "Allergies and adverse reactions Document"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:e7b6024d-2e76-444f-a96e-b1e36e58c44e"
+              }
+            ],
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"ips-section\"><thead><tr><th>Allergy / intolerance</th><th>Type</th><th>Category</th><th>Status</th></tr></thead><tbody><tr><td>Penicillin-containing product</td><td>allergy</td><td>medication</td><td>Active / Confirmed</td></tr><tr class=\"ips-follow\"><td></td><td colspan=\"3\"><b>Reactions</b><ul><li>Penicillin-induced angioedema-urticaria</li></ul></td></tr></tbody></table></div>"
+            }
+          },
+          {
+            "title": "Medication Summary",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "10160-0",
+                  "display": "History of Medication use Narrative"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:60929f73-da6e-47fa-88e6-65592f5977ca"
+              },
+              {
+                "reference": "urn:uuid:dc00e641-49b8-473a-a870-c0cfd2260a1f"
+              }
+            ],
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"ips-section\"><thead><tr><th>Medication</th><th>Status</th><th>Reason</th><th>Dosage</th></tr></thead><tbody><tr><td>Albuterol 400 microgram/actuation powder for inhalation</td><td>active</td><td>--</td><td>100 micrograms per actuation, 2 inhalations</td></tr><tr class=\"ips-follow\"><td></td><td colspan=\"3\"><b>Notes</b><ul><li>Frequenxy as needed</li></ul></td></tr><tr><td>Acetaminophen only product</td><td>active</td><td>Fever</td><td>500 mg as needed</td></tr></tbody></table></div>"
+            }
+          },
+          {
+            "title": "Immunizations",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11369-6",
+                  "display": "History of Immunization note"
+                }
+              ]
+            },
+            "emptyReason": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                  "code": "nilknown",
+                  "display": "Nil known"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><i>Nil known</i></p></div>"
+            }
+          },
+          {
+            "title": "History of Procedures",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "47519-4",
+                  "display": "History of Procedures Document"
+                }
+              ]
+            },
+            "emptyReason": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                  "code": "unavailable",
+                  "display": "Unavailable"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><i>Unavailable</i></p></div>"
+            }
+          },
+          {
+            "title": "Results",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "30954-2",
+                  "display": "Relevant diagnostic tests/laboratory data note"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:e88830ba-44f1-492e-944f-c498681a1c69"
+              },
+              {
+                "reference": "urn:uuid:b5070a7d-299a-4ef8-9dfa-6976cbc0282d"
+              },
+              {
+                "reference": "urn:uuid:90cc8c41-6df5-4b65-a4a4-a5145d24d67a"
+              }
+            ],
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"ips-section\"><thead><tr><th>Observation</th><th>Value</th><th>Status</th><th>Category</th></tr></thead><tbody><tr><td>SARS coronavirus</td><td>Negative</td><td>final</td><td>Laboratory</td></tr><tr class=\"ips-follow\"><td></td><td colspan=\"3\"><b>Notes</b><ul><li>Antigen test</li></ul></td></tr><tr><td>Influenza A</td><td>Negative</td><td>final</td><td>Laboratory</td></tr><tr class=\"ips-follow\"><td></td><td colspan=\"3\"><b>Notes</b><ul><li>Antigen test</li></ul></td></tr><tr><td>Influenza B</td><td>Negative</td><td>final</td><td>Laboratory</td></tr><tr class=\"ips-follow\"><td></td><td colspan=\"3\"><b>Notes</b><ul><li>Antigen test</li></ul></td></tr></tbody></table></div>"
+            }
+          },
+          {
+            "title": "Vital Signs",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8716-3",
+                  "display": "Vital Signs"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:57f86f42-8d83-438f-9972-37a87f8632ad"
+              },
+              {
+                "reference": "urn:uuid:5ff8a574-8145-4287-b4b6-694544f05a91"
+              },
+              {
+                "reference": "urn:uuid:e4a9dc70-fb58-4c9d-bae4-1bf4b5f20141"
+              },
+              {
+                "reference": "urn:uuid:76c7341b-0de6-41de-8704-3b5b138b9fdf"
+              },
+              {
+                "reference": "urn:uuid:aa8763d1-e63e-4ab6-9aea-903049af6287"
+              }
+            ],
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"ips-section\"><thead><tr><th>Observation</th><th>Value</th><th>Date</th><th>Status</th><th>Category</th></tr></thead><tbody><tr><td>Body temperature</td><td>38.2 Celsius</td><td>08-Dec 26</td><td>final</td><td>Vital Signs</td></tr><tr><td>Heart rate</td><td>98 Minute</td><td>08-Dec 26</td><td>final</td><td>Vital Signs</td></tr><tr><td>Respiratory rate</td><td>22 Minute</td><td>08-Dec 26</td><td>final</td><td>Vital Signs</td></tr><tr><td>Oxygen saturation</td><td>96 %</td><td>08-Dec 26</td><td>final</td><td>Vital Signs</td></tr><tr><td>Blood pressure</td><td>115/75 mmHg</td><td>08-Dec 26</td><td>final</td><td>Vital Signs</td></tr></tbody></table></div>"
+            }
+          },
+          {
+            "title": "Social History",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "29762-2",
+                  "display": "Social history note"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:b2e46e11-fb24-45f9-8a89-ba26061d37c8"
+              }
+            ],
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table class=\"ips-section\"><thead><tr><th>Observation</th><th>Value</th><th>Status</th><th>Category</th></tr></thead><tbody><tr><td>Tobacco smoking status</td><td>Never smoked tobacco</td><td>final</td><td>Social History</td></tr></tbody></table></div>"
+            }
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55",
+          "display": "Rupa"
+        },
+        "author": [
+          {
+            "reference": "urn:uuid:69f79490-5c62-4786-bac9-4d7c697a77c1",
+            "display": "Dr. Arun Example"
+          }
+        ],
+        "custodian": {
+          "reference": "urn:uuid:6b0d0194-5f31-4f57-851c-d14853887361",
+          "display": "Nakhon Pathom Demo Health Centre"
+        },
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p class=\"ips-patient\"><b>Rupa</b>, female, DoB: 15-May 96, ( DEMO-RUPA-001 )</p><table class=\"ips-facts\"><tr><td><b>Address</b></td><td>Nakhon Pathom, Thailand</td></tr></table><table class=\"ips-facts\"><tr><td><b>Date</b></td><td>08-Dec 26</td></tr><tr><td><b>Status</b></td><td>final</td></tr><tr><td><b>Type</b></td><td>Patient summary Document</td></tr><tr><td><b>Author</b></td><td>Dr. Arun Example</td></tr><tr><td><b>Custodian</b></td><td>Nakhon Pathom Demo Health Centre</td></tr></table></div>"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "5939a624-4db1-48b1-97cd-1ac8714bad60",
+        "name": [
+          {
+            "family": "Rupa"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1996-05-15",
+        "identifier": [
+          {
+            "value": "DEMO-RUPA-001"
+          }
+        ],
+        "address": [
+          {
+            "text": "Nakhon Pathom, Thailand"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:69f79490-5c62-4786-bac9-4d7c697a77c1",
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "ee6472f7-0277-4cea-a95e-f2f009f4e4d1",
+        "name": [
+          {
+            "text": "Dr. Arun Example"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:6b0d0194-5f31-4f57-851c-d14853887361",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "ef382435-60df-410c-b116-2206ad6ec179",
+        "name": "Nakhon Pathom Demo Health Centre"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:e624f272-2b05-47e5-b869-9f5b676595b9",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "695e147b-cf50-4cc1-be38-dc49a693eb12",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "195647007",
+              "display": "Acute respiratory infections"
+            }
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "provisional",
+              "display": "Provisional"
+            }
+          ]
+        },
+        "recordedDate": "2026-12-07T12:07:52.936Z",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:59ec5f29-62ea-46d9-b466-d77d98c9a3de",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "c7482335-e7ca-4bb5-976a-0e16bfd9de09",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "312453004",
+              "display": "Asthma - currently active"
+            }
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "recordedDate": "2026-12-07T12:20:38.364Z",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:e7b6024d-2e76-444f-a96e-b1e36e58c44e",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "bdf13e01-3056-4d03-8794-f9e5ad11795a",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "890458001",
+              "display": "Penicillin-containing product"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "reaction": [
+          {
+            "manifestation": [
+              {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "277785006",
+                    "display": "Penicillin-induced angioedema-urticaria"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "patient": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:60929f73-da6e-47fa-88e6-65592f5977ca",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "24d4ffe8-695c-45c2-a996-7bb8df26e704",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "785952009",
+              "display": "Albuterol 400 microgram/actuation powder for inhalation"
+            }
+          ]
+        },
+        "status": "active",
+        "dosage": [
+          {
+            "text": "100 micrograms per actuation, 2 inhalations",
+            "route": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "code": "20020000",
+                  "display": "Inhalation use"
+                }
+              ]
+            }
+          }
+        ],
+        "note": [
+          {
+            "text": "Frequenxy as needed"
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:dc00e641-49b8-473a-a870-c0cfd2260a1f",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "67c9a5b0-7847-4bae-9819-ed9395fb3709",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "777067000",
+              "display": "Acetaminophen only product"
+            }
+          ]
+        },
+        "status": "active",
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "386661006",
+                "display": "Fever"
+              }
+            ]
+          }
+        ],
+        "dosage": [
+          {
+            "text": "500 mg as needed",
+            "route": {
+              "coding": [
+                {
+                  "system": "http://snomed.info/sct",
+                  "code": "26643006",
+                  "display": "Oral route"
+                }
+              ]
+            }
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:e88830ba-44f1-492e-944f-c498681a1c69",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "c4c4e50a-e1e5-454b-a789-a5f8bba1909f",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "LP35807-4",
+              "display": "SARS coronavirus"
+            }
+          ]
+        },
+        "valueString": "Negative",
+        "note": [
+          {
+            "text": "Antigen test"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:b5070a7d-299a-4ef8-9dfa-6976cbc0282d",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "520ec739-865d-499a-b966-21f98947d1c4",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "LA27298-1",
+              "display": "Influenza A"
+            }
+          ]
+        },
+        "valueString": "Negative",
+        "note": [
+          {
+            "text": "Antigen test"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:90cc8c41-6df5-4b65-a4a4-a5145d24d67a",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "439689f8-a316-401c-ae08-d4be651f7346",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "LA26146-3",
+              "display": "Influenza B"
+            }
+          ]
+        },
+        "valueString": "Negative",
+        "note": [
+          {
+            "text": "Antigen test"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:57f86f42-8d83-438f-9972-37a87f8632ad",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "c3cfb20d-93c0-4ff6-ba73-73f57ee41ad2",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8310-5",
+              "display": "Body temperature"
+            }
+          ]
+        },
+        "valueQuantity": {
+          "value": 38.2,
+          "unit": "Celsius",
+          "system": "http://unitsofmeasure.org",
+          "code": "Celsius"
+        },
+        "effectiveDateTime": "2026-12-08",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:5ff8a574-8145-4287-b4b6-694544f05a91",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "0c208214-3990-44ac-b90f-c7c497094a05",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "8867-4",
+              "display": "Heart rate"
+            }
+          ]
+        },
+        "valueQuantity": {
+          "value": 98,
+          "unit": "Minute",
+          "system": "http://unitsofmeasure.org",
+          "code": "Minute"
+        },
+        "effectiveDateTime": "2026-12-08",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:e4a9dc70-fb58-4c9d-bae4-1bf4b5f20141",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "63680767-1385-4810-8670-6c4184518c90",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "9279-1",
+              "display": "Respiratory rate"
+            }
+          ]
+        },
+        "valueQuantity": {
+          "value": 22,
+          "unit": "Minute",
+          "system": "http://unitsofmeasure.org",
+          "code": "Minute"
+        },
+        "effectiveDateTime": "2026-12-08",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:76c7341b-0de6-41de-8704-3b5b138b9fdf",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "b3a59eb9-2265-4214-9da7-97ce6b183229",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2708-6",
+              "display": "Oxygen saturation in Arterial blood"
+            }
+          ],
+          "text": "Oxygen saturation"
+        },
+        "valueQuantity": {
+          "value": 96,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        },
+        "effectiveDateTime": "2026-12-08",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:aa8763d1-e63e-4ab6-9aea-903049af6287",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "a2e83321-9280-412e-8902-9ab310202581",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "85354-9",
+              "display": "Blood pressure panel with all children optional"
+            }
+          ],
+          "text": "Blood pressure"
+        },
+        "effectiveDateTime": "2026-12-08",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs",
+                "display": "Vital Signs"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        },
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8480-6",
+                  "display": "Systolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 115,
+              "unit": "mmHg",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmHg"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8462-4",
+                  "display": "Diastolic blood pressure"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 75,
+              "unit": "mmHg",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmHg"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:b2e46e11-fb24-45f9-8a89-ba26061d37c8",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "93bad590-4638-4811-ac21-567646c07a8f",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "72166-2",
+              "display": "Tobacco smoking status"
+            }
+          ]
+        },
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "266919005",
+              "display": "Never smoked tobacco"
+            }
+          ]
+        },
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "social-history",
+                "display": "Social History"
+              }
+            ]
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:99cf9876-c4d1-42ff-a98e-7b66c5bf9a55"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:e834ca60-24f0-49a4-96f0-39cd7211138e",
+      "resource": {
+        "resourceType": "Provenance",
+        "id": "e834ca60-24f0-49a4-96f0-39cd7211138e",
+        "target": [
+          {
+            "reference": "#/"
+          }
+        ],
+        "occurredDateTime": "2026-12-07T15:42:41Z",
+        "recorded": "2026-12-07T15:42:41Z",
+        "agent": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "urn:iso-astm:E1762-95:2013",
+                  "code": "1.2.840.10065.1.12.1.14",
+                  "display": "Source Signature"
+                },
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                  "code": "custodian",
+                  "display": "Custodian"
+                }
+              ]
+            },
+            "who": {
+              "identifier": {
+                "system": "urn:ietf:rfc:3986",
+                "value": "https://www.healthintersections.com.au/keys/key/SHA256%3ATTDjzT7HyJKQiUD%2BQvXmT%2BjxEoQA19gx7KbNZTqH42w%3D"
+              },
+              "type": "Device",
+              "display": "FHIRsmith server www.healthintersections.com.au"
+            }
+          }
+        ],
+        "signature": [
+          {
+            "type": [
+              {
+                "system": "urn:iso-astm:E1762-95:2013",
+                "code": "1.2.840.10065.1.12.1.14",
+                "display": "Source Signature"
+              }
+            ],
+            "when": "2026-12-07T15:42:41Z",
+            "who": {
+              "identifier": {
+                "system": "urn:ietf:rfc:3986",
+                "value": "https://www.healthintersections.com.au/keys/key/SHA256%3ATTDjzT7HyJKQiUD%2BQvXmT%2BjxEoQA19gx7KbNZTqH42w%3D"
+              },
+              "type": "Device",
+              "display": "FHIRsmith server www.healthintersections.com.au"
+            },
+            "targetFormat": "application/fhir+json; canonicalization=\"http://hl7.org/fhir/canonicalization/json#document\"",
+            "sigFormat": "application/jose",
+            "data": "ZXlKaGJHY2lPaUpGVXpJMU5pSXNJblI1Y0NJNklrcFBVMFVpTENKcmFXUWlPaUpUU0VFeU5UWTZWRlJFYW5wVU4waDVTa3RSYVZWRUsxRjJXRzFVSzJwNFJXOVJRVEU1WjNnM1MySk9XbFJ4U0RReWR6MGlMQ0p6YVdkVUlqb2lNakF5TmkweE1pMHdOMVF4TlRvME1qbzBNVm9pTENKallXNXZiaUk2SW1oMGRIQTZMeTlvYkRjdWIzSm5MMlpvYVhJdlkyRnViMjVwWTJGc2FYcGhkR2x2Ymk5cWMyOXVJMlJ2WTNWdFpXNTBJaXdpYzNKRGJYTWlPbHQ3SW1OdmJXMUpaQ0k2ZXlKcFpDSTZJblZ5YmpwdmFXUTZNUzR5TGpnME1DNHhNREEyTlM0eExqRXlMakV1TVRRaUxDSmtaWE5qSWpvaVUyOTFjbU5sSUZOcFoyNWhkSFZ5WlNKOWZWMTkuLnhuOVh4LVU4OEkyTHNDbExGLVdCbGdNM1FDamlMWjZhRlh0bDRrM2I3Q25NeWtFRjdMT1pzaGJ2LTUxUHVBY29Zd2RHSmQ4NXJBa1R1eXIwa1A4R2RB"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:a260a973-655d-4a39-93be-865002880e52",
+      "resource": {
+        "resourceType": "Provenance",
+        "id": "a260a973-655d-4a39-93be-865002880e52",
+        "target": [
+          {
+            "reference": "#/"
+          },
+          {
+            "reference": "urn:uuid:e834ca60-24f0-49a4-96f0-39cd7211138e"
+          }
+        ],
+        "occurredDateTime": "2026-12-07T15:42:41Z",
+        "recorded": "2026-12-07T15:42:41Z",
+        "agent": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "urn:iso-astm:E1762-95:2013",
+                  "code": "1.2.840.10065.1.12.1.13",
+                  "display": "Review Signature"
+                },
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                  "code": "verifier",
+                  "display": "Verifier"
+                }
+              ]
+            },
+            "who": {
+              "identifier": {
+                "system": "urn:ietf:rfc:4514",
+                "value": "CN=Dr. Interop Reviewer,O=Connectathon Participant,C=US"
+              },
+              "display": "Dr. Interop Reviewer <interop@connectathon.example>"
+            }
+          }
+        ],
+        "signature": [
+          {
+            "type": [
+              {
+                "system": "urn:iso-astm:E1762-95:2013",
+                "code": "1.2.840.10065.1.12.1.13",
+                "display": "Review Signature"
+              }
+            ],
+            "when": "2026-12-07T15:42:41Z",
+            "who": {
+              "identifier": {
+                "system": "urn:ietf:rfc:4514",
+                "value": "CN=Dr. Interop Reviewer,O=Connectathon Participant,C=US"
+              },
+              "display": "Dr. Interop Reviewer <interop@connectathon.example>"
+            },
+            "targetFormat": "application/fhir+json; canonicalization=\"http://hl7.org/fhir/canonicalization/json#document\"",
+            "sigFormat": "application/jose",
+            "data": "ZXlKaGJHY2lPaUpGVXpJMU5pSXNJblI1Y0NJNklrcFBVMFVpTENKemFXZFVJam9pTWpBeU5pMHhNaTB3TjFReE5UbzBNam8wTVZvaUxDSmpZVzV2YmlJNkltaDBkSEE2THk5b2JEY3ViM0puTDJab2FYSXZZMkZ1YjI1cFkyRnNhWHBoZEdsdmJpOXFjMjl1STJSdlkzVnRaVzUwSWl3aWMzSkRiWE1pT2x0N0ltTnZiVzFKWkNJNmV5SnBaQ0k2SW5WeWJqcHZhV1E2TVM0eUxqZzBNQzR4TURBMk5TNHhMakV5TGpFdU1UTWlMQ0prWlhOaklqb2lVbVYyYVdWM0lGTnBaMjVoZEhWeVpTSjlmVjBzSW5nMVl5STZXeUpOU1VsQ05FUkRRMEZaWldkQmQwbENRV2RKVVUxVVZrRm5aMnRxUVVoQlFtUXdSVkprVVRWRWVGUkJTMEpuWjNGb2EycFBVRkZSUkVGcVFreE5VWE4zUTFGWlJGWlJVVWRGZDBwV1ZYcEZaRTFDYzBkQk1WVkZRMmQzVlZFeU9YVmliVlpxWkVkR01HRkhPWFZKUlZKc1lsYzRaMUV3UlhoSVZFRmlRbWRPVmtKQlRVMUdSVTUyWW0wMWJGa3pVbWhrUjJoMlltbENVMkl5T1RCSlJVNUNUVUkwV0VSVVNUSk5WRWwzVG5wRk1VNUVSVEJOVm05WVJGUkpNMDFVU1hkT2VrVXhUa1JGTUUxV2IzZFVla1ZNVFVGclIwRXhWVVZDYUUxRFZsWk5lRWxVUVdaQ1owNVdRa0Z2VFVkRlRuWmliVFZzV1ROU2FHUkhhSFppYVVKUldWaEtNR0ZYVG5CalIwWjFaRVJGWkUxQ2MwZEJNVlZGUVhkM1ZWSklTWFZKUld4MVpFZFdlV0l6UVdkVmJWWXlZVmRXTTFwWVNYZFhWRUZVUW1kamNXaHJhazlRVVVsQ1FtZG5jV2hyYWs5UVVVMUNRbmRPUTBGQlVuRldWbVJtWTJkQ1RrcFZUMHhhTjNkbU0ydElVSGQ1U2s5VFptUlJWazF6TXprNVZsZFNNek51T1dkblpVZzJNVWQ2UzBaUFkxUkxURU5OVlVaRFRWTlpRbWRsTm5ReVJVbERUM2hqVHk5NlNYRkVSV052TUd0M1VucEJUVUpuVGxaSVVrMUNRV1k0UlVGcVFVRk5RVFJIUVRGVlpFUjNSVUl2ZDFGRlFYZEpSM2RFUVc1Q1owNVdTRkpGUlVsRVFXVm5Vbmh3WW01U2JHTnRPWGRSUjA1MlltMDFiRmt6VW1oa1IyaDJZbWsxYkdWSFJuUmpSM2hzVFVGdlIwTkRjVWRUVFRRNVFrRk5RMEV3WTBGTlJWRkRTVWR6YjJVdmVqUmpTMHgxVFZwaWNYWXlkVlZUVWtGV04xRnRjSEJZTTBFNFFqTlFhR3d3UjBkVGRXWkJhVUphY0hvdmVUSmxlR0ppUTFWTE5UaEliVmRMY1ZoRE5IaHBVVkYwY0ZBck16aFRWMmt3YlN0SFNXTkJQVDBpTENKTlNVbENkVVJEUTBGV01tZEJkMGxDUVdkSlVWVmxSQ3N5TDFwV00zSmxOa1pJVlhKTU0zVTRjbFJCUzBKblozRm9hMnBQVUZGUlJFRnFRa3hOVVhOM1ExRlpSRlpSVVVkRmQwcFdWWHBGWkUxQ2MwZEJNVlZGUTJkM1ZWRXlPWFZpYlZacVpFZEdNR0ZIT1hWSlJWSnNZbGM0WjFFd1JYaElWRUZpUW1kT1ZrSkJUVTFHUlU1MlltMDFiRmt6VW1oa1IyaDJZbWxDVTJJeU9UQkpSVTVDVFVJMFdFUlVTVEpOVkVsM1RucEZNVTVFUlRCTlZtOVlSRlJKTTAxVVNYZE9la1V4VGtSRk1FMVdiM2RUZWtWTVRVRnJSMEV4VlVWQ2FFMURWbFpOZUVoVVFXSkNaMDVXUWtGdlRVWkZUblppYlRWc1dUTlNhR1JIYUhaaWFVSkZXbGN4ZGtsRlRrSk5VakIzUjNkWlJGWlJVVVJFUWxKRVlqSTFkVnBYVGpCWldGSnZZakkwWjFWdE9YWmtRMEpFVVZSQ1drMUNUVWRDZVhGSFUwMDBPVUZuUlVkRFEzRkhVMDAwT1VGM1JVaEJNRWxCUWtKeGFFaEViSHBGTUdKclNVMDVSbXB6T1Vwc2QzbGpNVU5tZG5SRFJqbE5UbnB0VmxWMVJqTmxjMFJqZDA5M01FMHpPR1Y0UlU5M2RrSkJhbFZPVlVKYWNYUndUWHAzVDFkeWRDOXJTVVJXUTFSWUt6Wkxha2w2UVdoTlFUaEhRVEZWWkVWM1JVSXZkMUZHVFVGTlFrRm1PSGRFWjFsRVZsSXdVRUZSU0M5Q1FWRkVRV2RGUjAxQmIwZERRM0ZIVTAwME9VSkJUVU5CTUd0QlRVVlpRMGxSUTBWVmJXZEJiWGRDY3k4cmQzb3hPRlF3VlV0NVQxYzRjVVZHVG1oTE9IaDJWVkl3YzFWMFMyczJRMEZKYUVGTmQzQkxRVGhsVkhObmFsazFXRXBHZUV0MVlVeDVURVppZFdsdFMwMTBTbko0Ym14b2RFaEthME56SWwxOS4uUUlJb2I2a3UwZEc4NkpBQnFhejN1RE8xNmptdUR6MXVvMVQ3VUFuWDhvV3pVSTdlRVg3dHVQRHJUZnNiUC1CT0pjYk1KQ3hSZ29ZdFNxNENobXNtdEE="
+          }
+        ]
+      }
+    }
+  ]
+}

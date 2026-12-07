@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FHIR R6 Digital Signatures on HL7 IPS — Connectathon Field Report</title>
+  <meta name="description" content="Clean-room Bun + TypeScript FHIR R6 digital signatures on HL7 IPS, tested live and bidirectionally against HealthIntersections FHIRsmith: findings, attribution, copy-paste terminal lab, and draft HL7 Jira issues." />
+  <meta name="theme-color" content="#FAF9F6" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' y='10' width='18' height='18' rx='3' fill='%230E7470'/%3E%3Crect x='4' y='4' width='18' height='18' rx='3' fill='%23A4243B'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to report</a>
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <!-- Mobile / tablet sticky nav -->
+  <header class="mnav" aria-label="Section navigation">
+    <a href="#top" class="mnav-brand"><span class="brand-mark" aria-hidden="true"></span>IPS Signatures</a>
+    <nav class="mnav-links" id="mnav-links" aria-label="Contents">
+      <a href="#overview" data-toc="overview">Overview</a>
+      <a href="#clean-room" data-toc="clean-room">Clean-Room</a>
+      <a href="#connectathon" data-toc="connectathon">Connectathon</a>
+      <a href="#findings" data-toc="findings">Findings</a>
+      <a href="#try-it" data-toc="try-it">Terminal Lab</a>
+      <a href="#jiras" data-toc="jiras">Jiras</a>
+    </nav>
+  </header>
+
+  <div class="shell" id="top">
+    <!-- Desktop sticky TOC -->
+    <aside class="sidebar" aria-label="Report navigation">
+      <div class="sidebar-inner">
+        <a href="#top" class="sidebar-brand">
+          <span class="sidebar-kicker"><span class="brand-mark" aria-hidden="true"></span>HL7 Connectathon</span>
+          <span class="sidebar-title">FHIR R6 IPS Signatures</span>
+          <span class="sidebar-date" id="sidebar-date">Field Report</span>
+        </a>
+        <nav aria-label="Contents">
+          <ol class="toc">
+            <li><a href="#overview" data-toc="overview"><span class="toc-n">01</span>Overview</a></li>
+            <li><a href="#clean-room" data-toc="clean-room"><span class="toc-n">02</span>Clean-Room Build</a></li>
+            <li><a href="#connectathon" data-toc="connectathon"><span class="toc-n">03</span>Live Connectathon</a></li>
+            <li><a href="#findings" data-toc="findings"><span class="toc-n">04</span>Findings &amp; Attribution</a></li>
+            <li><a href="#try-it" data-toc="try-it"><span class="toc-n">05</span>Terminal Lab</a></li>
+            <li><a href="#jiras" data-toc="jiras"><span class="toc-n">06</span>Draft Jira Issues</a></li>
+          </ol>
+        </nav>
+        <div class="sidebar-foot">
+          <a class="sidebar-link" id="sidebar-repo-link" href="https://github.com/jmandel/ips-signatures-connectathon-report" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            Source on GitHub
+          </a>
+          <a class="sidebar-link sidebar-link--muted" href="#top">↑ Back to top</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="main-content">
+      <div id="data-error-banner" class="error-banner" hidden role="alert">
+        <strong>Report data failed to load.</strong> Keep <code>report-data.js</code> next to <code>index.html</code>.
+      </div>
+
+      <!-- Masthead -->
+      <header class="hero" id="hero">
+        <p class="hero-kicker" id="hero-kicker">HL7 Connectathon · Field Report</p>
+        <h1 class="hero-title" id="hero-title">FHIR R6 Digital Signatures on HL7 IPS</h1>
+        <p class="hero-deck" id="hero-deck"></p>
+        <p class="hero-byline" id="hero-byline"></p>
+        <div class="hero-actions">
+          <a id="hero-repo-btn" class="btn btn--ink" href="https://github.com/jmandel/ips-signatures-connectathon-report" target="_blank" rel="noopener noreferrer">View source on GitHub ↗</a>
+          <a class="btn btn--line" href="#try-it">Terminal Lab ↓</a>
+          <a class="btn btn--line" href="#jiras">Draft Jiras ↓</a>
+        </div>
+        <dl class="kpis" id="kpi-grid" aria-label="Key results"></dl>
+        <div class="specs" id="spec-strip" aria-label="Specifications under test"></div>
+      </header>
+
+      <!-- 01 Overview -->
+      <section class="section" id="overview" aria-labelledby="h-overview">
+        <header class="section-head">
+          <p class="section-n">01 — Overview</p>
+          <h2 id="h-overview">Executive Summary</h2>
+        </header>
+        <div class="prose prose--lead" id="executive-summary-prose"></div>
+
+        <div class="block">
+          <div class="block-head">
+            <h3>Interop scorecard <span class="block-sub">before → after fixes</span></h3>
+            <span class="count-tag" id="scorecard-count"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="table scorecard" id="scorecard-table">
+              <thead>
+                <tr>
+                  <th scope="col">Scenario</th>
+                  <th scope="col" class="col-status">Before</th>
+                  <th scope="col" class="col-status">After</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody id="scorecard-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <details class="fold timing" id="timing-panel">
+          <summary class="fold-summary timing-summary">
+            <span class="fold-chev" aria-hidden="true"></span>
+            <span class="timing-label">Session timing log</span>
+            <span class="tag tag--teal" id="timing-total">~21 min active</span>
+            <span class="timing-steps" id="timing-steps">10 steps</span>
+            <span class="timing-bar" id="timing-bar" aria-hidden="true"></span>
+            <span class="fold-hint">UTC · CST</span>
+          </summary>
+          <div class="fold-body">
+            <p class="timing-legend" id="timing-legend"></p>
+            <div class="table-wrap table-wrap--flush">
+              <table class="table table--dense timing-table" id="timing-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Phase &amp; activity</th>
+                    <th scope="col">Outcome</th>
+                  </tr>
+                </thead>
+                <tbody id="timing-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 02 Clean-room build -->
+      <section class="section" id="clean-room" aria-labelledby="h-clean-room">
+        <header class="section-head">
+          <p class="section-n">02 — Clean-Room Build</p>
+          <h2 id="h-clean-room">Part 1 — Clean-Room Build from Specs Alone</h2>
+        </header>
+        <div class="prose" id="part-1-prose"></div>
+
+        <div class="block" id="specs-read-block">
+          <div class="block-head"><h3>Specs read before writing code</h3></div>
+          <dl class="spec-list" id="specs-list"></dl>
+        </div>
+
+        <div class="block" id="modules-block">
+          <div class="block-head">
+            <h3>What we built <span class="block-sub">zero-dependency Bun + TypeScript</span></h3>
+            <a class="count-tag count-tag--link" id="modules-count" href="https://github.com/jmandel/ips-signatures-connectathon-report/tree/main/src" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <div class="modules" id="module-grid"></div>
+        </div>
+      </section>
+
+      <!-- 03 Live connectathon -->
+      <section class="section" id="connectathon" aria-labelledby="h-connectathon">
+        <header class="section-head">
+          <p class="section-n">03 — Live Connectathon</p>
+          <h2 id="h-connectathon">Part 2 — Live Connectathon Against HealthIntersections FHIRsmith</h2>
+        </header>
+        <div class="prose" id="part-2-prose"></div>
+        <ol class="moments" id="moments-timeline"></ol>
+      </section>
+
+      <!-- 04 Findings -->
+      <section class="section section--wide" id="findings" aria-labelledby="h-findings">
+        <header class="section-head">
+          <p class="section-n">04 — Findings &amp; Attribution</p>
+          <h2 id="h-findings">Every gap, fix, and bug — attributed</h2>
+          <p class="section-lead">The canonical catalog. IDs cited anywhere in this report link here; code chips open the exact file on GitHub.</p>
+        </header>
+
+        <div class="toolbar">
+          <div class="pills" id="findings-filter-pills" role="group" aria-label="Filter findings by category"></div>
+          <label class="search">
+            <span class="visually-hidden">Search findings</span>
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18" stroke-linecap="round"/></svg>
+            <input type="search" id="findings-search" placeholder="Search ID, §, keyword…" autocomplete="off" />
+          </label>
+        </div>
+        <p class="toolbar-meta" id="findings-count-meta" aria-live="polite"></p>
+
+        <div class="table-wrap">
+          <table class="table findings" id="findings-table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-id">ID</th>
+                <th scope="col">Finding</th>
+                <th scope="col" class="col-res">Resolution &amp; evidence</th>
+              </tr>
+            </thead>
+            <tbody id="findings-table-body"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="findings-empty" hidden>No findings match. <button type="button" class="link-btn" id="findings-reset-btn">Reset filters</button></p>
+      </section>
+
+      <!-- 05 Terminal lab -->
+      <section class="section" id="try-it" aria-labelledby="h-try-it">
+        <header class="section-head">
+          <p class="section-n">05 — Terminal Lab</p>
+          <h2 id="h-try-it">Reproduce it yourself</h2>
+          <p class="section-lead">Each command is self-contained and copy-pasteable. Live calls hit <code id="lab-endpoint">healthintersections.com.au</code>; expected output is folded away until you need it.</p>
+        </header>
+        <div class="lab" id="snippets-stack"></div>
+      </section>
+
+      <!-- 06 Draft Jiras -->
+      <section class="section" id="jiras" aria-labelledby="h-jiras">
+        <header class="section-head">
+          <p class="section-n">06 — Draft Jira Issues</p>
+          <h2 id="h-jiras">Draft HL7 Jira issues &amp; cross-cutting proposals</h2>
+          <p class="section-lead">One row per ticket. <strong>Copy Jira Markdown</strong> sits on the row; expand for the problem and proposed resolution.</p>
+        </header>
+
+        <div class="toolbar">
+          <div class="pills" id="jiras-filter-pills" role="group" aria-label="Filter Jira drafts by group"></div>
+          <button type="button" class="link-btn" id="jiras-toggle-all" aria-pressed="false">Expand all</button>
+        </div>
+        <div class="jiras" id="jira-list"></div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer" id="report-footer">
+        <div class="footer-head">
+          <p class="section-n">Source</p>
+          <a id="footer-repo-main-link" class="footer-repo" href="https://github.com/jmandel/ips-signatures-connectathon-report" target="_blank" rel="noopener noreferrer">github.com/jmandel/ips-signatures-connectathon-report ↗</a>
+        </div>
+        <div class="repo-grid" id="repo-links-grid"></div>
+        <p class="colophon" id="footer-note">Static HTML, CSS &amp; JS — no build step. Renders identically on GitHub Pages and from <code>file://</code>.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="copy-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="report-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
