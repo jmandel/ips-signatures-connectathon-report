@@ -318,6 +318,38 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; font-feature
 .ref--jira:hover { color: var(--teal-ink); background: var(--teal-wash); }
 .prose .ref, .moment-story .ref, .moment-title .ref { font-size: .8em; }
 
+/* External spec citations (build.fhir.org §, IPS IG, RFC, HL7 Jira, FHIRsmith…)
+   Solid hairline underline in the text face — distinct from the dotted mono
+   internal jump refs above. */
+a.xref {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+  text-decoration-color: color-mix(in srgb, var(--crimson) 38%, transparent);
+  text-decoration-skip-ink: auto;
+  transition: color .15s, text-decoration-color .15s, background-color .15s;
+  border-radius: 2px;
+}
+a.xref:hover {
+  color: var(--crimson-ink);
+  text-decoration-color: currentColor;
+  background: var(--crimson-wash);
+}
+a.xref--rfc, a.xref--std { text-decoration-color: color-mix(in srgb, var(--ink-3) 55%, transparent); }
+a.xref--rfc:hover, a.xref--std:hover { color: var(--ink); background: var(--paper-2, #F1EEE7); }
+a.xref--ips, a.xref--gh { text-decoration-color: color-mix(in srgb, var(--teal) 45%, transparent); }
+a.xref--ips:hover, a.xref--gh:hover { color: var(--teal-ink); background: var(--teal-wash); }
+a.xref--jira { white-space: nowrap; }
+a.xref--url { word-break: break-all; }
+a.xref--code { text-decoration: none; }
+a.xref--code code { border-bottom: 1px solid color-mix(in srgb, var(--crimson) 35%, transparent); transition: border-color .15s, color .15s; }
+a.xref--code:hover { background: none; }
+a.xref--code:hover code { color: var(--crimson-ink); border-bottom-color: currentColor; }
+.f-ref a.xref, .jira-artifact a.xref { color: var(--ink-2); }
+.f-ref a.xref:hover, .jira-artifact a.xref:hover { color: var(--crimson-ink); }
+@media print { a.xref { color: inherit; text-decoration: none; } }
+
 /* ---------- Tables -------------------------------------------------------- */
 
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }

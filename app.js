@@ -72,19 +72,204 @@
     return '<a class="ref ref--' + kind + '" href="#' + target + '" data-ref="' + esc(id) + '">' + esc(id) + '</a>';
   }
 
-  /** Escape, then render `code`, **bold**, [md](https://links) and finding/Jira IDs. */
+  /* ------------------------------------------------------------------ *
+   * Authoritative spec citations → external links
+   * (build.fhir.org sections, IPS IG artifacts, RFCs, HL7 Jira, FHIRsmith,
+   *  org.hl7.fhir.core, ETSI, NIST). Operates on already-escaped text.
+   * ------------------------------------------------------------------ */
+
+  var R6 = 'https://build.fhir.org/';
+  var IPS = 'https://hl7.org/fhir/uv/ips/';
+  var FHIRSMITH = 'https://github.com/HealthIntersections/FHIRsmith/blob/main/ips/';
+  var CORE_REPO = 'https://github.com/hapifhir/org.hl7.fhir.core';
+  var ETSI_JADES = 'https://www.etsi.org/deliver/etsi_ts/119100_119199/11918201/01.01.01_60/ts_11918201v010101p.pdf';
+
+  // Verified against the build.fhir.org HTML (<a name="…"> anchors + section titles).
+  var SIG_SECTIONS = {
+    '6.1.2': ['', 'Digital Signatures'],
+    '6.1.2.1': ['cautions', 'Cautions around the use of digital signatures'],
+    '6.1.2.1.1': ['change', 'Ongoing change to the content'],
+    '6.1.2.1.2': ['uncertainty', 'Uncertainty about what is signed'],
+    '6.1.2.1.3': ['extent', 'Extent of signature verification'],
+    '6.1.2.1.4': ['signer', 'Understanding who signed the content'],
+    '6.1.2.2': ['canonicalization', 'Canonicalization'],
+    '6.1.2.2.1': ['json', 'JSON'],
+    '6.1.2.2.2': ['json-xml', 'JSON-XML (XML Safe JSON Canonicalization)'],
+    '6.1.2.2.3': ['xml', 'XML'],
+    '6.1.2.2.4': ['variants', 'Canonicalization Variants'],
+    '6.1.2.2.5': ['methods', 'Digital Signature Methods'],
+    '6.1.2.2.6': ['JWS', 'JWS/JSON Signatures'],
+    '6.1.2.2.7': ['DigSig', 'XML Digital Signatures'],
+    '6.1.2.2.8': ['Provenance', 'Digital Signatures in Provenance Resources'],
+    '6.1.2.2.9': ['Bundles', 'Signing Bundles'],
+    '6.1.2.3': ['examples', 'Worked Examples'],
+    '6.1.2.3.1': ['example-jws', 'JWS example']
+  };
+  var DOC_SECTIONS = {
+    '3.4': ['', 'FHIR Documents'],
+    '3.4.1': ['content', 'Document Structure'],
+    '3.4.1.1': ['other-docs', 'Documents referencing other documents'],
+    '3.4.1.2': ['presentation', 'Document Presentation'],
+    '3.4.2': ['profiles', 'Document Profiles'],
+    '3.4.3': ['obligations', 'Document Handling Obligations'],
+    '3.4.3.1': ['3.4.3.1', 'Document Handling Obligations'],
+    '3.4.3.2': ['3.4.3.2', 'Document Handling Obligations'],
+    '3.4.4': ['bundle', 'Document End-Points'],
+    '3.4.4.1': ['3.4.4.1', 'Generating a Document']
+  };
+  var IPS_ARTIFACTS = {
+    'Bundle-uv-ips': ['StructureDefinition-Bundle-uv-ips.html', 'IPS IG · Bundle (IPS) profile'],
+    'Privacy-and-Security-Considerations': ['Privacy-and-Security-Considerations.html', 'IPS IG · Privacy and Security Considerations'],
+    'Known-Issues-and-Future-Development': ['Known-Issues-and-Future-Development.html', 'IPS IG · Known Issues and Future Development']
+  };
+
+  /** Resolve "6.1.2.2.4" (or nearest listed parent) in a section table → [href, title, num]. */
+  function sectionHref(num, table, page, pageLabel) {
+    var n = num;
+    while (n && !table[n]) n = n.replace(/\.?[^.]*$/, '');
+    if (!n) return null;
+    var e = table[n];
+    return [R6 + page + (e[0] ? '#' + e[0] : ''), 'FHIR R6 ' + pageLabel + ' §' + n + ' — ' + e[1]];
+  }
+
+  function xa(href, label, title, kind) {
+    return '<a class="xref xref--' + kind + '" href="' + href + '"' + EXT +
+      (title ? ' title="' + esc(title) + '"' : '') + '>' + label + '</a>';
+  }
+
+  function rfcHref(n, sec) {
+    var base = 'https://www.rfc-editor.org/rfc/rfc' + n + '.html';
+    if (!sec) return base;
+    var app = /^Appendix\s+([A-Z])/.exec(sec);
+    if (app) return base + '#appendix-' + app[1];
+    var m = /(\d+(?:\.\d+)*)/.exec(sec);
+    return m ? base + '#section-' + m[1] : base;
+  }
+
+  var SEC_NUM = '\\d+(?:\\.\\d+)*';
+  var CITE_RE = new RegExp([
+    /* 1 bare URL      */ '(https?:\\/\\/[A-Za-z0-9-]+\\.(?:(?!&quot;|&#39;|&lt;|&gt;)[^\\s<\\u0000])+)',
+    /* 2 host-less IPS */ '(hl7\\.org\\/fhir\\/uv\\/ips\\/[\\w.\\/-]+\\.(?:json|html))',
+    /* 3 R6 sections   */ '§\\s?(6\\.1\\.2(?:\\.\\d+)*)((?:[\\/–-]\\d+)?)',
+    /* 5 doc sections  */ '§\\s?(3\\.4(?:\\.\\d+)*)',
+    /* 6 RFC (+ §/App) */ 'RFC\\s?(\\d{4})(?:(\\s+)(§\\s?' + SEC_NUM + '(?:[–-]' + SEC_NUM + ')?|Appendix\\s+[A-Z]\\b))?',
+    /* 9 ETSI JAdES    */ '(ETSI\\s(?:TS\\s)?119\\s182-1)((?:,?\\s+§' + SEC_NUM + ')*)',
+    /* 11 HL7 Jira     */ '(FHIR-\\d{4,6})\\b',
+    /* 12 FHIRsmith    */ 'ips\\/(signatures\\.js|readme\\.md|signature-keys\\.js)(?::(\\d+)(?:[–-](\\d+))?((?:,\\s*\\d+(?:[–-]\\d+)?)*))?',
+    /* 16 core repo    */ '((?:hapifhir\\/)?org\\.hl7\\.fhir\\.core)\\b',
+    /* 17 IPS artifact */ '(?:StructureDefinition-)?(Bundle-uv-ips|Privacy-and-Security-Considerations|Known-Issues-and-Future-Development)(?:\\.html)?\\b',
+    /* 18 IPS example  */ '(en\\/Bundle-[\\w-]+\\.json)',
+    /* 19 IPS P&S prose*/ '(IPS IG Privacy &amp; Security)',
+    /* 20 IPS IG       */ '(IPS IG|IPS v2\\.0(?:\\.1)?)\\b',
+    /* 21 R6 pages     */ '\\b(signatures|documents)\\.html(?:#([\\w.-]+))?',
+    /* 23 NIST / FIPS  */ '((?:NIST\\s+)?IR\\s?8547)|(FIPS\\s?(20[345]))',
+    /* 26 R4 Bundle.sig*/ '(R4 Bundle\\.signature)',
+    /* 27 SHC          */ '(SMART Health Cards)',
+    /* 28 Canon. var.  */ '(FHIR Canonicalization Variants|json#document(?:-labeled)?)\\b'
+  ].join('|'), 'g');
+
+  /** Replace citations in escaped text with stashed external <a class="xref"> links. */
+  function linkCitations(s, stash) {
+    return s.replace(CITE_RE, function (m) {
+      var g = arguments, off = g[g.length - 2], str = g[g.length - 1];
+      var prev = off > 0 ? str.charAt(off - 1) : '';
+      if (/[\w\/.]/.test(prev) && !/^§/.test(m)) return m; // mid-token: leave alone
+      var out;
+      if (g[1]) {
+        var url = g[1].replace(/[.,;:!?]+$/, ''), tail = g[1].slice(url.length);
+        var canon = /^https?:\/\/hl7\.org\/fhir\/canonicalization\//.test(url);
+        return stash(xa(canon ? R6 + 'signatures.html#variants' : url, url,
+          canon ? 'Canonicalization method URI — defined in FHIR R6 signatures.html §6.1.2.2.4 Canonicalization Variants' : url,
+          canon ? 'fhir' : 'url')) + tail;
+      }
+      if (g[2]) return stash(xa('https://' + g[2], g[2], 'IPS IG artifact', 'ips'));
+      if (g[3]) {
+        var a = sectionHref(g[3], SIG_SECTIONS, 'signatures.html', 'signatures.html');
+        out = stash(xa(a[0], '§' + g[3], a[1], 'fhir'));
+        if (g[4]) {
+          var sfx = /^([\/–-])(\d+)$/.exec(g[4]);
+          var sib = g[3].replace(/\d+$/, sfx[2]);
+          var b = sectionHref(sib, SIG_SECTIONS, 'signatures.html', 'signatures.html');
+          out += sfx[1] + stash(xa(b[0], sfx[2], b[1], 'fhir'));
+        }
+        return out;
+      }
+      if (g[5]) {
+        var d = sectionHref(g[5], DOC_SECTIONS, 'documents.html', 'documents.html');
+        return stash(xa(d[0], m, d[1], 'fhir'));
+      }
+      if (g[6]) {
+        out = stash(xa(rfcHref(g[6]), 'RFC ' + g[6], 'IETF RFC ' + g[6] + ' (rfc-editor.org)', 'rfc'));
+        if (g[8]) out += g[7] + stash(xa(rfcHref(g[6], g[8]), g[8], 'RFC ' + g[6] + ' ' + g[8], 'rfc'));
+        return out;
+      }
+      if (g[9]) {
+        out = stash(xa(ETSI_JADES, g[9], 'ETSI TS 119 182-1 v1.1.1 — JAdES (PDF)', 'std'));
+        if (g[10]) {
+          out += g[10].replace(/§[\d.]+/g, function (sec) {
+            return stash(xa(ETSI_JADES, sec, 'ETSI TS 119 182-1 ' + sec + ' (PDF)', 'std'));
+          });
+        }
+        return out;
+      }
+      if (g[11]) return stash(xa('https://jira.hl7.org/browse/' + g[11], g[11], 'HL7 Jira ' + g[11], 'jira'));
+      if (g[12]) {
+        var file = g[12], base = FHIRSMITH + file;
+        if (!g[13]) return stash(xa(base, m, 'FHIRsmith ips/' + file + ' on GitHub', 'gh'));
+        var lines = function (a1, b1) { return '#L' + a1 + (b1 ? '-L' + b1 : ''); };
+        out = stash(xa(base + lines(g[13], g[14]), g[15] ? m.slice(0, m.length - g[15].length) : m,
+          'FHIRsmith ips/' + file + ' lines ' + g[13] + (g[14] ? '–' + g[14] : '') + ' on GitHub', 'gh'));
+        if (g[15]) {
+          out += g[15].replace(/(\d+)(?:([–-])(\d+))?/g, function (r, a2, dash, b2) {
+            return stash(xa(base + lines(a2, b2), r, 'FHIRsmith ips/' + file + ' lines ' + a2 + (b2 ? '–' + b2 : '') + ' on GitHub', 'gh'));
+          });
+        }
+        return out;
+      }
+      if (g[16]) return stash(xa(CORE_REPO, g[16], 'HAPI FHIR org.hl7.fhir.core (validator & publisher) on GitHub', 'gh'));
+      if (g[17]) { var ia = IPS_ARTIFACTS[g[17]]; return stash(xa(IPS + ia[0], m, ia[1], 'ips')); }
+      if (g[18]) return stash(xa(IPS + g[18], g[18], 'IPS IG example (JSON)', 'ips'));
+      if (g[19]) return stash(xa(IPS + 'Privacy-and-Security-Considerations.html', g[19], IPS_ARTIFACTS['Privacy-and-Security-Considerations'][1], 'ips'));
+      if (g[20]) return stash(xa(IPS, g[20], 'HL7 International Patient Summary IG', 'ips'));
+      if (g[21]) {
+        var frag = g[22] ? '#' + g[22] : '';
+        return stash(xa(R6 + g[21] + '.html' + frag, m, 'FHIR R6 (CI build) ' + g[21] + '.html', 'fhir'));
+      }
+      if (g[23]) return stash(xa('https://csrc.nist.gov/pubs/ir/8547/final', g[23], 'NIST IR 8547 — Transition to Post-Quantum Cryptography Standards', 'std'));
+      if (g[24]) return stash(xa('https://csrc.nist.gov/pubs/fips/' + g[25] + '/final', g[24], 'NIST FIPS ' + g[25], 'std'));
+      if (g[26]) return stash(xa('https://hl7.org/fhir/R4/bundle-definitions.html#Bundle.signature', g[26], 'FHIR R4 Bundle.signature definition', 'fhir'));
+      if (g[27]) return stash(xa('https://spec.smarthealth.cards/', g[27], 'SMART Health Cards Framework', 'std'));
+      if (g[28]) return stash(xa(R6 + 'signatures.html#variants', g[28], 'FHIR R6 signatures.html §6.1.2.2.4 — Canonicalization Variants', 'fhir'));
+      return m;
+    });
+  }
+
+  /** If an entire `code` span is one citation, wrap it: <a class="xref"><code>…</code></a>. */
+  function codeCitation(c) {
+    var parts = [];
+    var test = linkCitations(c, function (h) { parts.push(h); return '\u0001'; });
+    if (test === '\u0001' && parts.length === 1) {
+      var href = /href="([^"]*)"/.exec(parts[0]), title = /title="([^"]*)"/.exec(parts[0]);
+      return '<a class="xref xref--code" href="' + href[1] + '"' + EXT + (title ? ' title="' + title[1] + '"' : '') + '><code>' + c + '</code></a>';
+    }
+    return null;
+  }
+
+  /** Escape, then render `code`, **bold**, [md](https://links), spec citations and finding/Jira IDs. */
   function inline(text, opts) {
     if (text === null || text === undefined) return '';
     var linkRefs = !(opts && opts.noRefs);
+    var linkSpecs = !(opts && opts.noLinks);
     var tokens = [];
     function stash(html) { tokens.push(html); return '\u0000' + (tokens.length - 1) + '\u0000'; }
 
     var s = esc(text);
-    s = s.replace(/`([^`]+)`/g, function (_, c) { return stash('<code>' + c + '</code>'); });
+    s = s.replace(/`([^`]+)`/g, function (_, c) { return stash((linkSpecs && codeCitation(c)) || '<code>' + c + '</code>'); });
     s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, l, h) {
       return stash('<a href="' + h + '"' + EXT + '>' + l + '</a>');
     });
-    if (linkRefs && REF_RE) {
+    if (linkSpecs) s = linkCitations(s, stash);
+    if (linkRefs && linkSpecs && REF_RE) {
       s = s.replace(REF_RE, function (_, pre, id) { return pre + stash(refAnchor(id)); });
     }
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -479,7 +664,7 @@
       var href = links.length === 1 ? links[0].href : (links.length === 0 && isSinglePath ? ghUrl(file) : null);
       var inner =
         '<span class="module-role">' + esc(pick(m, ['role'], '')) + '</span>' +
-        '<span class="module-detail">' + inline(pick(m, ['detail', 'description'], ''), { noRefs: true }) + '</span>';
+        '<span class="module-detail">' + inline(pick(m, ['detail', 'description'], ''), { noRefs: true, noLinks: !!href }) + '</span>';
       if (href) {
         return '<a class="module" href="' + esc(href) + '"' + EXT + '>' +
           '<span class="module-file">' + esc(file) + '<span class="module-go" aria-hidden="true">↗</span></span>' +
